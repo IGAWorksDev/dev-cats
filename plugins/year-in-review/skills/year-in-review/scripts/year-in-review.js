@@ -1,6 +1,6 @@
 /*
- 클로드코드·Codex 연말 결산: node year-in-review.js [이름]
- 이 PC의 클로드코드 기록(~/.claude)과 Codex 기록(~/.codex), 작업한 폴더의 커밋 날짜를 읽기만 하고, 개수를 세서 결과 HTML 하나를 만들어 연다.
+ Claude Code·Codex 연말 결산: node year-in-review.js [이름]
+ 이 PC의 Claude Code 기록(~/.claude)과 Codex 기록(~/.codex), 작업한 폴더의 커밋 날짜를 읽기만 하고, 개수를 세서 결과 HTML 하나를 만들어 연다.
  둘 중 하나만 써도 되고, 둘 다 쓰면 합쳐서 센다.
  네트워크로 보내는 것은 없다. 대화 내용과 프로젝트 이름은 결과에 넣지 않는다.
 */
@@ -113,7 +113,7 @@ function codex(f){
   else if(own&&e.q)Q.set(id+'/'+(cut+i),[e.t,slug(e.cwd),meta.session_id||id,'codex'])});
 }
 
-// 대화 파일이 없어도 남는 흔적: 터미널 입력 기록, 사용 통계, 함께 만든 커밋. 클로드코드는 30일이 지난 대화를 지운다
+// 대화 파일이 없어도 남는 흔적: 터미널 입력 기록, 사용 통계, 함께 만든 커밋. Claude Code는 30일이 지난 대화를 지운다
 const key=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},X=new Map,K=new Map,used=new Set;
 function traces({tool,base}){
  const rd=p=>{try{return fs.readFileSync(p,'utf8')}catch{return''}},see=t=>X.set(key(t),tool);
@@ -149,7 +149,7 @@ function total(){
  r.commits={};for(const k of K.values())r.commits[k]=(r.commits[k]||0)+1;r.seen=[...X.keys()].filter(k=>k.startsWith(year+'-'));return r}
 
 // 3. 결과 만들고 열기
-const rs=roots(),NAME={claude:'클로드코드',codex:'Codex'};if(!rs.length){console.log('이 PC에서 클로드코드나 Codex 기록 폴더를 찾지 못했어요.');process.exit(1)}
+const rs=roots(),NAME={claude:'Claude Code',codex:'Codex'};if(!rs.length){console.log('이 PC에서 Claude Code나 Codex 기록 폴더를 찾지 못했어요.');process.exit(1)}
 for(const r of rs){
  let fl=r.dirs.flatMap(d=>files(d).filter(f=>r.tool==='codex'?/^rollout-/.test(path.basename(f)):f.endsWith('.jsonl')).map(f=>[f,d]));
  console.log(`${NAME[r.tool]} ${r.base} : 기록 파일 ${fl.length}개 읽는 중`);

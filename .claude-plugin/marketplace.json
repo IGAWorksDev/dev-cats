@@ -1,14 +1,14 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "dev-cats",
-  "description": "개발자 고양이. 클로드코드와 Codex를 쓴 기록으로 내 고양이를 뽑는 연말 결산",
+  "description": "2026 개발자 고양이. Claude Code와 Codex를 쓴 기록으로 내 고양이를 뽑는 연말 결산",
   "owner": {
     "name": "IGAWorks"
   },
   "plugins": [
     {
       "name": "year-in-review",
-      "description": "이 PC의 클로드코드와 Codex 기록을 세어 올해 사용량 결산 페이지와 고양이 성격 카드를 만든다.",
+      "description": "이 PC의 Claude Code와 Codex 기록을 세어 올해 사용량 결산 페이지와 고양이 성격 카드를 만든다.",
       "source": "./plugins/year-in-review",
       "category": "productivity",
       "author": {

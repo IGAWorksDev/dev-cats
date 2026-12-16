@@ -1,6 +1,6 @@
-# 개발자 고양이
+# 2026 개발자 고양이
 
-클로드코드와 Codex를 쓴 기록으로 내 고양이를 뽑는 연말 결산이에요.
+Claude Code와 Codex를 쓴 기록으로 내 고양이를 뽑는 연말 결산이에요.
 
 ![움직이는 고양이 카드 여섯 장](site/og.gif)
 
@@ -12,7 +12,7 @@
 
 Node.js가 있어야 해요.
 
-클로드코드 대화창에 한 줄씩 넣어주세요.
+Claude Code 대화창에 한 줄씩 넣어주세요.
 
 ```
 /plugin marketplace add IGAWorksDev/dev-cats
@@ -38,6 +38,7 @@ node dev-cats/plugins/year-in-review/skills/year-in-review/scripts/year-in-revie
 - **읽는 것**: 내 PC의 `~/.claude`와 `~/.codex`에 남은 기록, 작업한 폴더의 깃 커밋 날짜예요. 읽기만 하고 고치지 않아요.
 - **만드는 것**: 다운로드 폴더에 HTML 파일 하나를 만들어요. 날짜별 개수, 모델, 도구 종류만 들어가고 대화 내용, 커밋 제목, 프로젝트 이름은 넣지 않아요.
 - **나가는 것**: 없어요. 결산 페이지는 인터넷 연결이 막혀 있어요. 갤러리에 올릴 때만 카드 값이 채워진 GitHub 화면이 열려요.
+- **결산 링크**: **결산 링크 복사**를 누르면 결산 페이지의 숫자를 주소의 `#` 뒤에 담은 링크가 복사돼요. 받은 사람 브라우저가 그 숫자로 바로 그리고, 서버로 보내거나 저장하지 않아요. 그래서 한번 보낸 링크는 취소할 수 없어요.
 
 ## 갤러리에 올리고 내리기
 
@@ -47,7 +48,7 @@ node dev-cats/plugins/year-in-review/skills/year-in-review/scripts/year-in-revie
 
 ## 자주 묻는 것
 
-**숫자가 생각보다 적어요.** 클로드코드는 30일 넘게 쓰지 않은 대화를 지워요. 쓴 날은 커밋 날짜 같은 흔적으로 되살리지만, 메시지와 토큰은 남은 대화만 세요. 클로드코드에 "기록 보관 기간(cleanupPeriodDays)을 400일로 늘려줘"라고 해두면 내년에는 1년 치가 나와요.
+**숫자가 생각보다 적어요.** Claude Code는 30일 넘게 쓰지 않은 대화를 지워요. 쓴 날은 커밋 날짜 같은 흔적으로 되살리지만, 메시지와 토큰은 남은 대화만 세요. Claude Code에 "기록 보관 기간(cleanupPeriodDays)을 400일로 늘려줘"라고 해두면 내년에는 1년 치가 나와요.
 
 **고양이와 등급은 어떻게 정해요?** 습관마다 점수를 매겨 가장 튀는 쪽이 내 고양이가 돼요. 기준은 [template.html](plugins/year-in-review/skills/year-in-review/scripts/template.html)의 `TY`와 `SC`에 있어요. 재미로 정한 거라 일을 잘했는지와는 상관없어요.
 

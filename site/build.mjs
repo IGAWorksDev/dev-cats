@@ -4,7 +4,7 @@
 //   node site/build.mjs --reply         올린 사람에게 알리고, 예전 카드와 잘못된 카드 이슈를 닫기
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { render, gallery } from './render.mjs';
+import { render, viewer, gallery } from './render.mjs';
 import { sort, dress } from './cards.mjs';
 
 const root = join(import.meta.dirname, '..'), g = gallery(), arg = process.argv.slice(2);
@@ -29,7 +29,8 @@ if (arg[0] === '--reply') {
   if (arg[0] === '--cards') issues = JSON.parse(readFileSync(arg[1], 'utf8'));
   else for (let p = 1, l; !l || l.length === 100; p++) issues.push(...l = await api(`issues?labels=card&state=open&per_page=100&page=${p}`));
   const r = sort(issues), out = join(root, 'dist'), custom = id => JSON.parse(readFileSync(join(root, 'site/customs', id + '.json'), 'utf8'));
-  mkdirSync(out, { recursive: true });
+  mkdirSync(join(out, 'r'), { recursive: true });
+  writeFileSync(join(out, 'r/index.html'), viewer(g));
   writeFileSync(join(out, 'index.html'), render(g, market, dress(r.cards, custom('_people'), custom)));
   copyFileSync(join(root, 'site/og.png'), join(out, 'og.png'));
   writeFileSync(join(root, 'result.json'), JSON.stringify(r));
