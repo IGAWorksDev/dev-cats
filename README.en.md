@@ -6,7 +6,7 @@ A year in review for Claude Code, Codex and Kiro that tells you which cat you ar
 
 ![Six animated cat cards](site/og-en.gif)
 
-You get a page that sums up your year, and a cat card decided by your habits. There are 36 cats and 8 coats.
+You get a page that sums up your year, and a cat card decided by your habits. There are 39 cats and 8 coats.
 
 **[Visit the gallery](https://igaworksdev.github.io/dev-cats/en/)** You can also make your own cat there and save it as a Slack emoji, without installing anything.
 

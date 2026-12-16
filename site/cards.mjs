@@ -3,7 +3,7 @@ import { inflateRawSync } from 'node:zlib';
 
 // 이슈에 적힌 카드 값을 검사한다. 누구나 고칠 수 있는 값이라, 종류마다 정해진 숫자만 골라 담고 나머지는 버린다
 const R = [0, 1], I = [0, 1e6];
-const VAL = { streak: ['best', I], night: ['night', R], early: ['early', R], lunch: ['lunch', R], off: ['off', R], weekend: ['we', R], multi: ['busy', I], focus: ['top', R], burst: ['burst', [0, 1e4]], chat: ['avg', I], research: ['res', R], terminal: ['cmd', R], craft: ['edit', R], link: ['mcp', R], lead: ['agn', I], newbie: ['n', I], surf: ['web', R], marathon: ['per', I], commit: ['cpd', [0, 1e4]], monday: ['mon', R], writer: ['opm', [0, 1e8]], gap: ['gap', [0, 366]], duo: ['duo', R], mix: ['mix', R] };
+const VAL = { streak: ['best', I], night: ['night', R], early: ['early', R], lunch: ['lunch', R], off: ['off', R], weekend: ['we', R], multi: ['busy', I], focus: ['top', R], burst: ['burst', [0, 1e4]], chat: ['avg', I], research: ['res', R], terminal: ['cmd', R], craft: ['edit', R], link: ['mcp', R], lead: ['agn', I], newbie: ['n', I], surf: ['web', R], marathon: ['per', I], commit: ['cpd', [0, 1e4]], monday: ['mon', R], writer: ['opm', [0, 1e8]], gap: ['gap', [0, 366]], duo: ['duo', R], mix: ['mix', R], snail: ['away', R], bridge: ['chk', R], scribe: ['doc', R] };
 const bad = () => { throw new Error('bad card') }, own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
 const num = (v, [lo, hi]) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? Math.round(v * 1e4) / 1e4 : bad();
 

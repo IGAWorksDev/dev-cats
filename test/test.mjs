@@ -49,7 +49,11 @@ test('기록을 세어 결산 페이지를 만든다', async () => {
   mkdirSync(join(home, 'Downloads'));
   save(['.claude', 'projects', 'p'], 's.jsonl', [
     { type: 'user', uuid: 'u1', sessionId: 's', timestamp: at, cwd: home, message: { content: '비밀 이야기' } },
-    { type: 'assistant', uuid: 'a1', sessionId: 's', timestamp: at, message: { id: 'm1', model: 'claude-opus-4-5', usage: { output_tokens: 10 }, content: [{ type: 'tool_use', id: 't1', name: 'Bash' }] } }]);
+    { type: 'assistant', uuid: 'a1', sessionId: 's', timestamp: at, message: { id: 'm1', model: 'claude-opus-4-5', usage: { output_tokens: 10 }, content: [{ type: 'tool_use', id: 't1', name: 'Bash', input: { command: 'cd x && cat a.txt' } }] } },
+    // 한 시간 뒤, 사람이 자리를 비운 사이에 돌아간 도구
+    { type: 'assistant', uuid: 'a2', sessionId: 's', timestamp: `${year}-03-02T04:00:00.000Z`, message: { id: 'm2', model: 'claude-opus-4-5', usage: { output_tokens: 10 }, content: [{ type: 'tool_use', id: 't2', name: 'Bash', input: { command: 'cd x; npm run test 2>&1 | tail' } }, { type: 'tool_use', id: 't3', name: 'Write', input: { file_path: 'C:/비밀 이야기.md' } }, { type: 'tool_use', id: 't4', name: 'Edit', input: { file_path: 'a.js' } }] } }]);
+  // 지워진 대화: 터미널 입력 기록에만 남아 있다
+  save(['.claude'], 'history.jsonl', [{ display: '비밀 이야기 옛날', timestamp: Date.parse(`${year}-02-02T03:00:00Z`), project: home, sessionId: 'gone' }, { display: '비밀 이야기', timestamp: Date.parse(at), project: home, sessionId: 's' }]);
   save(['.codex', 'sessions', '2026'], 'rollout-x.jsonl', [
     { type: 'session_meta', timestamp: at, payload: { id: 'c', cwd: home, source: 'cli' } },
     { type: 'event_msg', timestamp: at, payload: { type: 'user_message', message: '비밀 이야기 둘' } }]);
@@ -67,8 +71,19 @@ test('기록을 세어 결산 페이지를 만든다', async () => {
   const out = readdirSync(join(home, 'Downloads')); assert.equal(out.length, 1); assert.match(out[0], /^claude-codex-kiro-/);
   const html = readFileSync(join(home, 'Downloads', out[0]), 'utf8'), { d } = JSON.parse(html.match(/id="data">(.*?)<\/script>/)[1]);
   assert.ok(!html.includes('비밀 이야기'));
-  assert.deepEqual([d.prompts, d.by], [4, { claude: 1, codex: 1, kiro: 2 }]);
-  assert.deepEqual(Object.fromEntries(d.tools), { '명령 실행': 4, '파일 읽기·검색': 1 });
+  assert.deepEqual([d.prompts, d.by], [5, { claude: 2, codex: 1, kiro: 2 }]);
+  assert.deepEqual(Object.fromEntries(d.tools), { '명령 실행': 4, '파일 읽기·검색': 2, '파일 쓰기·수정': 2 });
+  assert.deepEqual([d.old, d.away, d.check, d.doc], [1, 3, 1, 1]);
+});
+
+test('되살린 메시지는 평균에서 빠지고, 주말에 쉬어도 연속은 이어진다', () => {
+  const t = readFileSync(join(import.meta.dirname, '../plugins/year-in-review/skills/year-in-review/scripts/template.html'), 'utf8');
+  const stats = new Function('document', 'getSelection', t.slice(t.indexOf('const $='), t.indexOf('// 여기까지 갤러리 페이지와 같이 쓴다')) + ';return stats')({ documentElement: { dataset: { lang: 'ko' } }, getElementById: () => ({ textContent: '{}' }) });
+  // 2026-03-02 는 월요일. 두 주를 평일만 쓰고, 그다음 주는 화요일에 다시 쓴다
+  const on = l => stats({ year: 2026, days: Object.fromEntries(l.map(x => [`2026-03-${String(x).padStart(2, '0')}`, 20])), commits: {}, seen: [], prompts: 200, out: 1000, cache: 0, sessions: 2, busy: 1, top: 200, hours: Array(24).fill(0), dow: Array(7).fill(0), by: { claude: 200 }, models: [['Opus 4.5', 1000]], tools: [['명령 실행', 500]], old: 100, clock: 500, away: 100, check: 200, doc: 0 });
+  const s = on([2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 17]);
+  assert.deepEqual([s.best, s.run, s.tpm, s.opm, s.away, s.chk, s.doc], [5, 10, 5, 10, .2, .4, 0]);
+  assert.equal(on([2, 3, 4, 5, 6, 7, 8, 9]).run, 8); // 주말에 쓰면 그날도 센다
 });
 
 test('한국어 문구마다 영어가 있다', () => {

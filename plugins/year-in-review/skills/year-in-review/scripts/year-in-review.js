@@ -36,7 +36,9 @@ function files(dir,out=[]){let l=[];try{l=fs.readdirSync(dir,{withFileTypes:true
 // 2. 세기 (같은 메시지·응답·도구 실행은 id로 한 번만)
 const M=new Map,Q=new Map,T=new Map,dirs=new Set;
 const skip=/^(<task-notification|<local-command|<command-name|<command-message|\[Request interrupted|<bash-|Caveat:|<system-reminder>\n\[SYSTEM)/;
-const kind=n=>/^(Bash|PowerShell|BashOutput|Monitor)$/.test(n)?'명령 실행':/^(Read|Grep|Glob|LS)$/.test(n)?'파일 읽기·검색':/^(Edit|Write|MultiEdit|NotebookEdit)$/.test(n)?'파일 쓰기·수정':/^Web(Search|Fetch)$/.test(n)?'웹 조사':/^(Agent|Task|Workflow)$/.test(n)?'에이전트에 맡김':/^mcp__/.test(n)?'외부 서비스 연결':'기타';
+// 종류 끝의 + 는 명령이면 테스트·린트·빌드, 쓰기면 문서 파일이라는 표시다. 경로와 명령은 여기서만 보고 저장하지 않는다
+const edit=p=>/\.(mdx?|txt|rst|adoc|tex|docx?|pptx?|pdf|hwpx?)$/i.test(String(p||'').trim())?'파일 쓰기·수정+':'파일 쓰기·수정';
+const kind=(n,i={})=>/^(Bash|PowerShell)$/.test(n)?shell(i.command):/^(BashOutput|Monitor)$/.test(n)?'명령 실행':/^(Read|Grep|Glob|LS)$/.test(n)?'파일 읽기·검색':/^(Edit|Write|MultiEdit|NotebookEdit)$/.test(n)?edit(i.file_path||i.notebook_path):/^Web(Search|Fetch)$/.test(n)?'웹 조사':/^(Agent|Task|Workflow)$/.test(n)?'에이전트에 맡김':/^mcp__/.test(n)?'외부 서비스 연결':'기타';
 function line(l,pj,side){
  const a=l.includes('"type":"assistant"');
  // 클로드가 일하는 도중에 보낸 메시지는 따로 저장된다
@@ -50,7 +52,7 @@ function line(l,pj,side){
  if(d.type==='assistant'){
   if(m.model==='<synthetic>')return;const u=m.usage||{},k=m.id||d.uuid,o=M.get(k),out=u.output_tokens||0;
   if(!o||out>o[2])M.set(k,[o?o[0]:t,m.model||'',out,u.cache_read_input_tokens||0]);
-  if(Array.isArray(c))for(const b of c)if(b&&b.type==='tool_use'&&!T.has(b.id))T.set(b.id,[t,kind(b.name||'')]);
+  if(Array.isArray(c))for(const b of c)if(b&&b.type==='tool_use'&&!T.has(b.id))T.set(b.id,[t,kind(b.name||'',b.input||{})]);
  }else if(d.type==='user'){
   if(d.isSidechain||d.isMeta||d.isCompactSummary||d.promptSource==='system'||/^sdk/.test(d.entrypoint||''))return;
   const og=d.origin&&(d.origin.kind||d.origin);if(og&&og!=='human')return;
@@ -71,13 +73,17 @@ const slug=p=>p.replace(/^.*[\\/]\.codex[\\/]worktrees[\\/][^\\/]+[\\/]/,'').rep
 // Codex 기록: 파일 하나가 대화 하나. 갈라져 나온 대화(fork)는 앞부분에 원래 대화가 복사돼 있어 그만큼 뺀다
 const past=new Map,live=new Set;
 const LOOK=/^(cat|bat|head|tail|nl|less|more|wc|ls|dir|tree|find|fd|rg|grep|egrep|ag|stat|file|type|findstr|jq|get-content|gc|get-childitem|gci|select-string|sls)$/i;
-function shell(c){ // Codex는 파일 읽기와 검색도 명령으로 하므로 첫 명령을 보고 나눈다. 명령 내용은 저장하지 않는다
+const TEST=new RegExp('^(?:\\w+=\\S+\\s+)*(?:(?:npx|pnpm|yarn|bunx?|sudo|time|timeout|(?:uv|poetry) run|python3? -m|bundle exec)\\s+(?:(?:-\\S+|\\d+\\w?|exec|dlx)\\s+)*)*(?:(?:jest|vitest|mocha|cypress|playwright test|pytest|unittest|rspec|phpunit|eslint|biome|prettier --check|stylelint|ruff|mypy|pyright|flake8|pylint|py_compile|rubocop|shellcheck|golangci-lint|ktlint|detekt|swiftlint|tsc|xcodebuild|node --(?:test|check)|next build|vite build)\\b'
+ +'|(?:npm|pnpm|yarn|bun)(?: run| -\\S+(?: (?!run|test|lint|build|check|type)\\S+)?)* (?:test|lint|build|check|type-?check)\\b|(?:go|cargo|dotnet|swift|flutter|deno|make) (?:-\\S+ )*(?:test|vet|build|check|clippy|lint|analyze)\\b|(?:\\S*[\\\\/])?(?:gradlew?|mvnw?)(?:\\.bat|\\.cmd)?\\b.*(?:test|build|check|lint|verify|package|compile|assemble))','i');
+function shell(c){ // 파일 읽기와 검색도 명령으로 하는 일이 많으므로 첫 명령을 보고 나눈다. 명령 내용은 저장하지 않는다
  if(Array.isArray(c))c=/^(.*[\\/])?(ba|z|da)?sh$|powershell|pwsh|cmd(\.exe)?$/i.test(c[0]||'')?c[c.length-1]:c.join(' ');
  c=String(c||'').trim().replace(/^(cd|pushd|set-location)\s+("[^"]*"|'[^']*'|\S+)\s*(&&|;|\n)\s*/i,'');
- if(/\bapply_patch\b/.test(c.slice(0,200)))return'파일 쓰기·수정';
+ if(/\bapply_patch\b/.test(c.slice(0,200)))return patch(c);
+ if(c.slice(0,2e3).split(/&&|\|\||[;\n]/).some(x=>TEST.test(x.trim())))return'명령 실행+';
  const w=c.split(/\s+/);return LOOK.test(w[0])&&!/(^|[^>&\d])>{1,2}\s*(?!\/dev\/null|&)\S/.test(c.split('\n')[0])||w[0]==='sed'&&w[1]==='-n'||w[0]==='git'&&/^(grep|ls-files)$/.test(w[1])?'파일 읽기·검색':'명령 실행'}
+const patch=s=>edit((String(s||'').match(/^\*\*\* (?:Add|Update) File: (.+)$/m)||[])[1]);
 function tool(p){
- const n=p.name||'',arg=()=>{try{return JSON.parse(p.arguments)}catch{return{}}};
+ const n=p.name||'',arg=()=>{try{return JSON.parse(p.arguments)}catch{return{input:p.input}}};
  if(p.type==='local_shell_call')return[shell(p.action&&p.action.command)];
  if(p.type==='web_search_call')return['웹 조사'];
  if(p.type!=='function_call'&&p.type!=='custom_tool_call')return['기타'];
@@ -88,7 +94,7 @@ function tool(p){
 function named(n,arg){
  if(/^(write_stdin|wait|wait_agent|list_agents|close_agent)$/.test(n))return[]; // 돌고 있는 일을 기다리는 호출
  if(/^(shell|shell_command|exec_command|container\.exec)$/.test(n)){const a=arg();return[shell(a.cmd||a.command)]}
- return[n==='apply_patch'?'파일 쓰기·수정':n==='spawn_agent'?'에이전트에 맡김':n==='view_image'?'파일 읽기·검색':/^web[_.]?(search|run|fetch)/.test(n)?'웹 조사':'기타']}
+ return[n==='apply_patch'?patch(arg().input):n==='spawn_agent'?'에이전트에 맡김':n==='view_image'?'파일 읽기·검색':/^web[_.]?(search|run|fetch)/.test(n)?'웹 조사':'기타']}
 function codex(f){
  let meta,own,cwd='',model='',prev=null;const ev=[],say=[];
  const ok=each(f,l=>{
@@ -119,8 +125,8 @@ function codex(f){
 }
 
 // Kiro CLI 기록. 토큰은 남지 않으므로 메시지와 도구 실행만 센다. 같은 대화가 두 곳에 있을 수 있어 시각과 길이가 같은 메시지는 한 번만 센다
-const kiroKind=n=>/^(shell|execute_bash|execute_cmd|use_aws)$/.test(n)?'명령 실행':/^(fs_read|read|grep|glob|code)$/.test(n)?'파일 읽기·검색':/^(fs_write|write)$/.test(n)?'파일 쓰기·수정':/^web_(search|fetch)$/.test(n)?'웹 조사':/^(subagent|use_subagent|delegate|spawn_run|task)$/.test(n)?'에이전트에 맡김':/^(thinking|dummy|summary)$/.test(n)?null:/___|^@|^API/.test(n)?'외부 서비스 연결':'기타';
-const kiroTool=(id,n,t)=>{const k=kiroKind(n||'');if(k&&!T.has(id))T.set(id,[t,k])},kiroSay=(t,len,cwd,id)=>{const k='kiro/'+Math.round(t/1e3)+'/'+len;if(!Q.has(k))Q.set(k,[t,slug(cwd||''),id,'kiro'])};
+const kiroKind=(n,i)=>/^(shell|execute_bash|execute_cmd)$/.test(n)?shell(i.command):n==='use_aws'?'명령 실행':/^(fs_read|read|grep|glob|code)$/.test(n)?'파일 읽기·검색':/^(fs_write|write)$/.test(n)?edit(i.path):/^web_(search|fetch)$/.test(n)?'웹 조사':/^(subagent|use_subagent|delegate|spawn_run|task)$/.test(n)?'에이전트에 맡김':/^(thinking|dummy|summary)$/.test(n)?null:/___|^@|^API/.test(n)?'외부 서비스 연결':'기타';
+const kiroTool=(id,n,t,i,x)=>{const k=kiroKind(n||'',i||{});if(k&&!T.has(id))T.set(id,[t,k,x])},kiroSay=(t,len,cwd,id)=>{const k='kiro/'+Math.round(t/1e3)+'/'+len;if(!Q.has(k))Q.set(k,[t,slug(cwd||''),id,'kiro'])};
 function kiro(f){
  let j;try{j=JSON.parse(fs.readFileSync(f.slice(0,-1),'utf8'))}catch{return}
  // 하위 에이전트의 대화는 직접 보낸 메시지가 아니다. 되감기로 갈라진 대화는 센다
@@ -128,10 +134,10 @@ function kiro(f){
  each(f,l=>{const k=l.slice(0,60);if(!/"(Prompt|AssistantMessage)"/.test(k))return;let d;try{d=JSON.parse(l)}catch{return}
   const c=d.data&&d.data.content;if(!Array.isArray(c))return;
   if(d.kind==='Prompt'){const m=d.data.meta&&d.data.meta.timestamp;if(m)t=m<1e11?m*1e3:m;const s=c.map(b=>b&&b.kind==='text'&&typeof b.data==='string'?b.data:'').join(' ').trim();if(own&&s&&!s.startsWith('/'))kiroSay(t,s.length,j.cwd,j.session_id)}
-  else for(const b of c)if(b&&b.kind==='toolUse'&&b.data)kiroTool(b.data.toolUseId,b.data.name,t)})}
+  else for(const b of c)if(b&&b.kind==='toolUse'&&b.data)kiroTool(b.data.toolUseId,b.data.name,t,b.data.input,1)})}
 function kiroDb(f){
- // 대화 내용은 꺼내지 않고 시각, 길이, 도구 이름만 뽑는다
- const sql=(tb,id,at)=>`select json_array(${id},c.key,${at},json_extract(e.value,'$.user.timestamp'),json_extract(e.value,'$.request_metadata.request_start_timestamp_ms'),length(trim(json_extract(e.value,'$.user.content.Prompt.prompt'))),substr(trim(json_extract(e.value,'$.user.content.Prompt.prompt')),1,1)='/',json_extract(e.value,'$.request_metadata.tool_use_ids_and_names')) from ${tb} c,json_each(c.value,'$.history') e`;
+ // 대화 내용은 꺼내지 않고 시각, 길이, 도구 이름, 실행한 명령의 앞부분과 파일 경로만 뽑는다
+ const sql=(tb,id,at)=>`select json_array(${id},c.key,${at},json_extract(e.value,'$.user.timestamp'),json_extract(e.value,'$.request_metadata.request_start_timestamp_ms'),length(trim(json_extract(e.value,'$.user.content.Prompt.prompt'))),substr(trim(json_extract(e.value,'$.user.content.Prompt.prompt')),1,1)='/',json_extract(e.value,'$.request_metadata.tool_use_ids_and_names'),(select json_group_object(json_extract(u.value,'$.id'),coalesce(json_extract(u.value,'$.args.path'),substr(json_extract(u.value,'$.args.command'),1,300))) from json_each(e.value,'$.assistant.ToolUse.tool_uses') u where json_extract(u.value,'$.name') in ('execute_bash','execute_cmd','shell','fs_write','write'))) from ${tb} c,json_each(c.value,'$.history') e`;
  const py="import sqlite3,sys\nfor r in sqlite3.connect('file:'+sys.argv[1]+'?mode=ro',uri=True).execute(sys.stdin.read()):print(r[0])";
  const w=f.match(/^\\\\wsl\.localhost\\([^\\]+)(.*)/),p=w?w[2].replace(/\\/g,'/'):f,u=encodeURI(p.replace(/\\/g,'/')).replace(/[?#]/g,encodeURIComponent);
  const run=(c,a,q)=>cp.execFileSync(w?'wsl.exe':c,w?['-d',w[1],'--',c,...a]:a,{input:q,maxBuffer:1<<30,windowsHide:true,stdio:['pipe','pipe','ignore']}).toString().split('\n').filter(Boolean);
@@ -139,8 +145,8 @@ function kiroDb(f){
  const a=rows(sql('conversations_v2','c.conversation_id','c.created_at')),b=rows(sql('conversations',"json_extract(c.value,'$.conversation_id')",'null'));
  if(!a&&!b)console.log(L('Kiro의 예전 대화(DB)는 읽지 못해서 빠졌어요. Node.js 22.13 이상으로 돌리면 들어가요.','Could not read the older Kiro conversations (database), so they are not included. Node.js 22.13 or later can read them.'));
  for(const l of[...a||[],...b||[]]){let r;try{r=JSON.parse(l)}catch{continue}
-  const[id,cwd,at,ts,ms,len,cmd,tl]=r,t=Date.parse(ts)||ms||at;if(!t)continue;
-  if(len&&!cmd)kiroSay(t,len,cwd,id);for(const x of Array.isArray(tl)?tl:[])kiroTool(x[0],x[1],t)}}
+  const[id,cwd,at,ts,ms,len,cmd,tl,ar]=r,t=Date.parse(ts)||ms||at;if(!t)continue;
+  if(len&&!cmd)kiroSay(t,len,cwd,id);for(const x of Array.isArray(tl)?tl:[]){const a=ar&&ar[x[0]]||'';kiroTool(x[0],x[1],t,{command:a,path:a})}}}
 
 // 대화 파일이 없어도 남는 흔적: 터미널 입력 기록, 사용 통계, 함께 만든 커밋. Claude Code는 30일이 지난 대화를 지운다
 const key=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},X=new Map,K=new Map,used=new Set;
@@ -150,7 +156,7 @@ function traces({tool,base}){
  const had=tool==='codex'?live:new Set([...Q.values()].map(x=>x[2]));
  rd(path.join(base,'history.jsonl')).split('\n').forEach((l,i)=>{let h;try{h=JSON.parse(l)}catch{return}
   const x=tool==='codex',t=x?h.ts*1e3:h.timestamp,s=((x?h.text:h.display)||'').trim(),id=x?h.session_id:h.sessionId;if(!t||!s)return;see(t);
-  if(!s.startsWith('/')&&!had.has(id))Q.set(base+i,[t,slug(h.project||''),id,tool])});
+  if(!s.startsWith('/')&&!had.has(id))Q.set(base+i,[t,slug(h.project||''),id,tool,1])});
  if(tool==='codex'){for(const m of rd(path.join(base,'config.toml')).matchAll(/^\[projects\.(?:"([^"\n]+)"|'([^'\n]+)')\]/gm))dirs.add(m[2]||m[1].replace(/\\\\/g,'\\'))}
  else{try{for(const a of JSON.parse(rd(path.join(base,'stats-cache.json'))).dailyActivity)if(a.messageCount)X.set(a.date,tool)}catch{}
   for(const p of [path.join(base,'..','.claude.json'),path.join(base,'.claude.json')])try{Object.keys(JSON.parse(rd(p)).projects).forEach(x=>dirs.add(x))}catch{}}
@@ -169,12 +175,16 @@ function commits(distro){
 function total(){
  const model=m=>{const s=m.replace(/^.*?claude-/,'claude-').match(/^claude-([a-z]+)-(\d+)(?:-(\d{1,2}))?(?!\d)/);return s?s[1][0].toUpperCase()+s[1].slice(1)+' '+s[2]+(s[3]?'.'+s[3]:''):/^(gpt-|o\d|codex-)/.test(m)?m.replace(/^gpt-/,'GPT-').replace(/-(?=[a-z])/g,' ').replace(/ [a-z]/g,x=>x.toUpperCase()).replace(/^c/,'C'):'기타'};
  const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]),p2=n=>String(n).padStart(2,'0'),Y=t=>new Date(t).getFullYear()===year;
- const r={year,days:{},hours:Array(24).fill(0),dow:Array(7).fill(0),prompts:0,responses:0,out:0,cache:0,by:{}},pr={},ss=new Set,mo={},tl={};
+ const r={year,days:{},hours:Array(24).fill(0),dow:Array(7).fill(0),prompts:0,responses:0,out:0,cache:0,by:{},old:0,clock:0,away:0,check:0,doc:0},pr={},ss=new Set,mo={},tl={};
  for(const u of used)r.by[u]=0;
- for(const[t,pj,s,u='claude']of Q.values()){if(!Y(t))continue;r.by[u]++;const d=new Date(t),k=d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+ for(const[t,pj,s,u='claude',old]of Q.values()){if(!Y(t))continue;r.by[u]++;if(old)r.old++; // 지워진 대화의 메시지. 도구와 토큰이 남아 있지 않다
+  const d=new Date(t),k=d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
   r.prompts++;r.days[k]=(r.days[k]||0)+1;r.hours[d.getHours()]++;r.dow[(d.getDay()+6)%7]++;pr[pj]=(pr[pj]||0)+1;ss.add(s)}
  for(const[t,m,o,c]of M.values()){if(!Y(t))continue;r.responses++;r.out+=o;r.cache+=c;const n=model(m);mo[n]=(mo[n]||0)+o}
- for(const[t,k]of T.values())if(Y(t))tl[k]=(tl[k]||0)+1;
+ // 사람이 30분 넘게 말이 없는 동안 돌아간 도구도 센다
+ const at=[...Q.values()].map(x=>x[0]).sort((a,b)=>a-b);let i=0;
+ for(const[t,k0,x]of[...T.values()].sort((a,b)=>a[0]-b[0])){if(!Y(t))continue;const k=k0.replace('+','');tl[k]=(tl[k]||0)+1;if(k!==k0)r[k==='명령 실행'?'check':'doc']++;
+  if(x)continue;while(i<at.length&&at[i]<=t)i++;r.clock++;if(i&&t-at[i-1]>18e5)r.away++}
  const pv=Object.values(pr);r.sessions=ss.size;r.busy=pv.filter(x=>x>=20).length;r.top=Math.max(0,...pv);r.models=top(mo);r.tools=top(tl);
  r.commits={};for(const k of K.values())r.commits[k]=(r.commits[k]||0)+1;r.seen=[...X.keys()].filter(k=>k.startsWith(year+'-'));return r}
 
