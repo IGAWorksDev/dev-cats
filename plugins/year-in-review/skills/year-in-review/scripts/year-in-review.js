@@ -52,7 +52,7 @@ function line(l,pj,side){
  if(d.type==='assistant'){
   if(m.model==='<synthetic>')return;const u=m.usage||{},k=m.id||d.uuid,o=M.get(k),out=u.output_tokens||0;
   if(!o||out>o[2])M.set(k,[o?o[0]:t,m.model||'',out,u.cache_read_input_tokens||0]);
-  if(Array.isArray(c))for(const b of c)if(b&&b.type==='tool_use'&&!T.has(b.id))T.set(b.id,[t,kind(b.name||'',b.input||{})]);
+  if(Array.isArray(c))for(const b of c)if(b&&b.type==='tool_use'&&!T.has(b.id))T.set(b.id,[t,kind(b.name||'',b.input||{}),0,d.sessionId]);
  }else if(d.type==='user'){
   if(d.isSidechain||d.isMeta||d.isCompactSummary||d.promptSource==='system'||/^sdk/.test(d.entrypoint||''))return;
   const og=d.origin&&(d.origin.kind||d.origin);if(og&&og!=='human')return;
@@ -119,14 +119,14 @@ function codex(f){
  if(from){while(same<say.length&&say[same]===from[same])same++;
   if(same){let n=0;cut=ev.findIndex(e=>e.h!==undefined&&n++===same);if(cut<0)cut=ev.length}}
  ev.slice(cut).forEach((e,i)=>{
-  if(e.k){if(!T.has(e.id))T.set(e.id,[e.t,e.k])}
+  if(e.k){if(!T.has(e.id))T.set(e.id,[e.t,e.k,0,meta.session_id||id])}
   else if(e.x)M.set(id+'/'+(cut+i),[e.t,e.m,...e.x]);
   else if(own&&e.q)Q.set(id+'/'+(cut+i),[e.t,slug(e.cwd),meta.session_id||id,'codex'])});
 }
 
 // Kiro CLI 기록. 토큰은 남지 않으므로 메시지와 도구 실행만 센다. 같은 대화가 두 곳에 있을 수 있어 시각과 길이가 같은 메시지는 한 번만 센다
 const kiroKind=(n,i)=>/^(shell|execute_bash|execute_cmd)$/.test(n)?shell(i.command):n==='use_aws'?'명령 실행':/^(fs_read|read|grep|glob|code)$/.test(n)?'파일 읽기·검색':/^(fs_write|write)$/.test(n)?edit(i.path):/^web_(search|fetch)$/.test(n)?'웹 조사':/^(subagent|use_subagent|delegate|spawn_run|task)$/.test(n)?'에이전트에 맡김':/^(thinking|dummy|summary)$/.test(n)?null:/___|^@|^API/.test(n)?'외부 서비스 연결':'기타';
-const kiroTool=(id,n,t,i,x)=>{const k=kiroKind(n||'',i||{});if(k&&!T.has(id))T.set(id,[t,k,x])},kiroSay=(t,len,cwd,id)=>{const k='kiro/'+Math.round(t/1e3)+'/'+len;if(!Q.has(k))Q.set(k,[t,slug(cwd||''),id,'kiro'])};
+const kiroTool=(id,n,t,i,s,x)=>{const k=kiroKind(n||'',i||{});if(k&&!T.has(id))T.set(id,[t,k,x,s])},kiroSay=(t,len,cwd,id)=>{const k='kiro/'+Math.round(t/1e3)+'/'+len;if(!Q.has(k))Q.set(k,[t,slug(cwd||''),id,'kiro'])};
 function kiro(f){
  let j;try{j=JSON.parse(fs.readFileSync(f.slice(0,-1),'utf8'))}catch{return}
  // 하위 에이전트의 대화는 직접 보낸 메시지가 아니다. 되감기로 갈라진 대화는 센다
@@ -134,7 +134,7 @@ function kiro(f){
  each(f,l=>{const k=l.slice(0,60);if(!/"(Prompt|AssistantMessage)"/.test(k))return;let d;try{d=JSON.parse(l)}catch{return}
   const c=d.data&&d.data.content;if(!Array.isArray(c))return;
   if(d.kind==='Prompt'){const m=d.data.meta&&d.data.meta.timestamp;if(m)t=m<1e11?m*1e3:m;const s=c.map(b=>b&&b.kind==='text'&&typeof b.data==='string'?b.data:'').join(' ').trim();if(own&&s&&!s.startsWith('/'))kiroSay(t,s.length,j.cwd,j.session_id)}
-  else for(const b of c)if(b&&b.kind==='toolUse'&&b.data)kiroTool(b.data.toolUseId,b.data.name,t,b.data.input,1)})}
+  else for(const b of c)if(b&&b.kind==='toolUse'&&b.data)kiroTool(b.data.toolUseId,b.data.name,t,b.data.input,j.session_id,1)})}
 function kiroDb(f){
  // 대화 내용은 꺼내지 않고 시각, 길이, 도구 이름, 실행한 명령의 앞부분과 파일 경로만 뽑는다
  const sql=(tb,id,at)=>`select json_array(${id},c.key,${at},json_extract(e.value,'$.user.timestamp'),json_extract(e.value,'$.request_metadata.request_start_timestamp_ms'),length(trim(json_extract(e.value,'$.user.content.Prompt.prompt'))),substr(trim(json_extract(e.value,'$.user.content.Prompt.prompt')),1,1)='/',json_extract(e.value,'$.request_metadata.tool_use_ids_and_names'),(select json_group_object(json_extract(u.value,'$.id'),coalesce(json_extract(u.value,'$.args.path'),substr(json_extract(u.value,'$.args.command'),1,300))) from json_each(e.value,'$.assistant.ToolUse.tool_uses') u where json_extract(u.value,'$.name') in ('execute_bash','execute_cmd','shell','fs_write','write'))) from ${tb} c,json_each(c.value,'$.history') e`;
@@ -146,7 +146,7 @@ function kiroDb(f){
  if(!a&&!b)console.log(L('Kiro의 예전 대화(DB)는 읽지 못해서 빠졌어요. Node.js 22.13 이상으로 돌리면 들어가요.','Could not read the older Kiro conversations (database), so they are not included. Node.js 22.13 or later can read them.'));
  for(const l of[...a||[],...b||[]]){let r;try{r=JSON.parse(l)}catch{continue}
   const[id,cwd,at,ts,ms,len,cmd,tl,ar]=r,t=Date.parse(ts)||ms||at;if(!t)continue;
-  if(len&&!cmd)kiroSay(t,len,cwd,id);for(const x of Array.isArray(tl)?tl:[]){const a=ar&&ar[x[0]]||'';kiroTool(x[0],x[1],t,{command:a,path:a})}}}
+  if(len&&!cmd)kiroSay(t,len,cwd,id);for(const x of Array.isArray(tl)?tl:[]){const a=ar&&ar[x[0]]||'';kiroTool(x[0],x[1],t,{command:a,path:a},id)}}}
 
 // 대화 파일이 없어도 남는 흔적: 터미널 입력 기록, 사용 통계, 함께 만든 커밋. Claude Code는 30일이 지난 대화를 지운다
 const key=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},X=new Map,K=new Map,used=new Set;
@@ -185,6 +185,10 @@ function total(){
  const at=[...Q.values()].map(x=>x[0]).sort((a,b)=>a-b);let i=0;
  for(const[t,k0,x]of[...T.values()].sort((a,b)=>a[0]-b[0])){if(!Y(t))continue;const k=k0.replace('+','');tl[k]=(tl[k]||0)+1;if(k!==k0)r[k==='명령 실행'?'check':'doc']++;
   if(x)continue;while(i<at.length&&at[i]<=t)i++;r.clock++;if(i&&t-at[i-1]>18e5)r.away++}
+ // 메시지 하나를 보내면 다음 메시지까지 도구가 몇 번 돌아가는지. 몇 번에 몰아 쓴 것에 흔들리지 않게 가운데 값을 쓴다
+ const by=new Map,turn=[];for(const[t,,s,,old]of Q.values())if(!old)by.has(s)?by.get(s).push([t,0]):by.set(s,[[t,0]]);for(const l of by.values())l.sort((a,b)=>a[0]-b[0]);
+ for(const[t,,,s]of T.values()){const l=by.get(s);if(!l)continue;let a=0,b=l.length;while(a<b){const m=a+b>>1;l[m][0]<=t?a=m+1:b=m}if(a)l[a-1][1]++}
+ for(const l of by.values())for(const[t,n]of l)if(Y(t))turn.push(n);turn.sort((a,b)=>a-b);r.turn=turn.length<50?0:turn[turn.length>>1];
  const pv=Object.values(pr);r.sessions=ss.size;r.busy=pv.filter(x=>x>=20).length;r.top=Math.max(0,...pv);r.models=top(mo);r.tools=top(tl);
  r.commits={};for(const k of K.values())r.commits[k]=(r.commits[k]||0)+1;r.seen=[...X.keys()].filter(k=>k.startsWith(year+'-'));return r}
 

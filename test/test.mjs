@@ -18,6 +18,8 @@ test('한 사람에 새 카드 한 장만 남고, 이상한 값은 걸러진다'
   assert.deepEqual(r.cards[0].card, card);
   assert.deepEqual([r.old, r.broken], [[1], [5, 4, 3]]);
   const now = { ...card, v: { best: 40, busy: 14, per: 72, cpc: 19 } }; assert.deepEqual(sort([issue(1, 'a', form(now))]).cards[0].card, now); // 커밋한 날 평균
+  const soup = { ...card, type: 'soup', v: { busy: 14, per: 72, cpc: 19 } }; assert.deepEqual(sort([issue(1, 'a', form(soup))]).cards[0].card, soup); // 국밥은 값이 없다
+  assert.equal(sort([issue(1, 'a', form({ ...card, tr: ['soup', 'multi', 'marathon'] }))]).cards.length, 0);
 });
 
 test('커스텀 그림은 그 GitHub 아이디의 카드에만 붙는다', () => {
@@ -87,6 +89,17 @@ test('되살린 메시지는 평균에서 빠지고, 주말에 쉬어도 연속�
   // 커밋 평균은 커밋한 날로만 나누고, 커밋한 날이 열흘이 안 되면 세지 않는다
   const com = n => on([2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 17, 18, 19], Object.fromEntries(Array.from({ length: n }, (_, i) => [`2026-04-${i + 10}`, 12]))).cpc; assert.deepEqual([com(10), com(9)], [12, 0]);
   assert.equal(on([2, 3, 4, 5, 6, 7, 8, 9]).run, 8); // 주말에 쓰면 그날도 센다
+});
+
+test('특징 세 줄은 다른 계열에서 먼저 고르고, 튀는 습관이 없으면 국밥이 된다', () => {
+  const t = readFileSync(join(import.meta.dirname, '../plugins/year-in-review/skills/year-in-review/scripts/template.html'), 'utf8');
+  const { stats, toCard, TY } = new Function('document', 'getSelection', t.slice(t.indexOf('const $='), t.indexOf('// 여기까지 갤러리 페이지와 같이 쓴다')) + ';return{stats,toCard,TY}')({ documentElement: { dataset: { lang: 'ko' } }, getElementById: () => ({ textContent: '{}' }) });
+  const days = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`2026-03-${String(i * 2 + 1).padStart(2, '0')}`, 20])), h = o => Array.from({ length: 24 }, (_, i) => o[i] ?? 0);
+  const on = x => stats({ year: 2026, days, commits: {}, seen: [], prompts: 240, out: 1000, cache: 0, sessions: 12, busy: 3, top: 80, hours: h({ 10: 60, 11: 60, 14: 60, 15: 60 }), dow: [40, 40, 40, 40, 40, 20, 20], by: { claude: 240 }, models: [['Opus 4.5', 1000]], tools: [['명령 실행', 300], ['파일 읽기·검색', 200], ['기타', 500]], ...x });
+  const soup = on({}); assert.equal(soup.type, 'soup'); assert.deepEqual(Object.keys(toCard(soup, 2026).v).length, new Set(Object.keys(toCard(soup, 2026).v)).size);
+  // 밤, 주말, 월요일(모두 시간대)이 튀어도 다른 계열이 먼저 나오고, 남는 자리에만 같은 계열이 들어간다
+  const s = on({ hours: h({ 23: 110, 22: 50, 14: 80 }), dow: [90, 10, 10, 10, 10, 55, 55], busy: 14, turn: 6 }), score = k => TY[k][2](s);
+  assert.equal(s.type, 'night'); assert.ok(score('weekend') > score('click')); assert.deepEqual(s.tr, ['click', 'multi', 'weekend']);
 });
 
 test('한국어 문구마다 영어가 있다', () => {

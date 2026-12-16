@@ -82,7 +82,7 @@ table{border-collapse:collapse;font-size:15px}th{font-size:15px;font-weight:700;
 <div style="grid-column:1/-1"><h2>이렇게 셌어요</h2><ul class="note" id="how"></ul></div></div></section>
 </main>
 
-<section class="band or"><div><h2>고양이는 모두 서른아홉 종류</h2><p class="lead">사용 습관 중에 가장 많이 튀는 쪽이 내 고양이가 돼요. 기준은 재미로 정했어요. <a id="rl" target="_blank" rel="noopener noreferrer" hidden>등급과 고양이 기준 보기</a></p><div class="cats" id="cats"></div>
+<section class="band or"><div><h2>고양이는 모두 마흔한 종류</h2><p class="lead">사용 습관 중에 가장 많이 튀는 쪽이 내 고양이가 돼요. 기준은 재미로 정했어요. <a id="rl" target="_blank" rel="noopener noreferrer" hidden>등급과 고양이 기준 보기</a></p><div class="cats" id="cats"></div>
 <h2 class="nx">두 가지가 다 튀면 콤보</h2><p class="lead">가장 튀는 습관에 짝이 되는 습관까지 튀면 둘을 합친 고양이가 나와요.</p><div class="cats" id="combo"></div>
 <h2 class="nx">털은 여덟 가지</h2><p class="lead">종류가 같아도 그다음으로 튀는 습관에 따라 털이 달라져요.</p><div class="cats" id="furs"></div></div></section>
 <footer class="band te"><div><p class="note">재미로 만든 페이지예요. Anthropic, OpenAI, AWS의 공식 도구가 아니에요.</p></div></footer>
@@ -568,10 +568,52 @@ scribe:(c,f)=>{const o=[[-7,-4.4,28,21,'#efe3c6'],...rp(8,i=>[[-7+i*3.9,-4.4,.25
  // 바닥까지 늘어진 두루마리
  o.push([-5.4,13.2,3.4,3.4,'#fffaf0'],...rp(5,i=>[[-4.9,q4(13.5+((i*.75+q*.75)%3)),[2.2,1.6,2.4,1.8,2][i],.28,'#8a7560']]));
  o.push(...line(wx+.4,wy-.4,wx+5,wy-5.6,1,'#7a2018'),...line(wx+.4,wy-.4,wx+5,wy-5.6,.55,'#d9402f'),[wx-.3,wy-.5,1.1,1,'#fff3d6'],[wx-.1,wy+.3,.7,.8,K],...k.arms);
+ return o},
+// 딸깍: 빨간 단추를 한 번 누르면 나머지는 저절로 끝난다
+click:(c,f)=>{const o=[[-7,-4.4,28,21,'#8fe3cf'],...rp(8,i=>[[-5+i*3.6,-4.4,.25,16,'#79d1bc']]),...rp(4,i=>[[-7,-2.2+i*3.6,28,.25,'#79d1bc']]),[-7,11.6,28,5,'#3f8f86'],[-7,11.6,28,.5,'#2f746c']];
+ const hit=f<5,n=f<5?0:Math.min(9,Math.floor((f-3)/1.7)),all=n>8;
+ // 벽 화면: 할 일이 하나씩 초록으로 바뀐다
+ o.push([11.2,-3.8,9.6,10.2,'#16222e'],[11.5,-3.5,9,9.6,'#24384a'],[15.4,6.4,1.2,2.4,'#16222e'],...rp(9,i=>{const x=11.9+i%3*2.9,y=-3.1+Math.floor(i/3)*3.1,ok=i<n,now=i===n&&!hit;
+  return[[x,y,2.5,2.6,ok?'#2fae6a':now&&f%2?'#e0a81e':'#3d566b'],[x,y,2.5,.35,ok?'#7fe8a8':now&&f%2?'#ffe08a':'#55738c'],...(ok?[[.4,1.3],[.8,1.7],[1.2,1.3],[1.6,.9]].map(([a,b])=>[x+a,y+b,.55,.55,'#fff']):[[x+.5,y+1,1.5,.3,'#8fa9bd'],[x+.5,y+1.7,1,.3,'#8fa9bd']])]}));
+ // 빈백
+ o.push(...disc(4,12.4,9.6,'#4b2f86'),...disc(4,12.4,9.1,'#7b4fd0'),...disc(1.4,10.4,5.6,'#8f66e0'),[-2.8,6,2,.6,'#b89af2'],[-3.8,6.9,1,1.2,'#b89af2']);
+ const k=cat(c,{e:'none',m:all?'open':'smile',b:hit?-.2:all&&f%4<2?.5:.1,w:ph(f,4),x:-3,a:[[2.6,10.4,-.4,9.6],[11.4,10.2,18.2,hit?9:7.8]]}),g=(f/NF*2)%1;
+ o.push(...k.body,...k.head,
+  // 선글라스
+  ...k.hat([[.6,4.5,12.8,.8,K],[1.1,4.7,4.9,2.8,K],[8,4.7,4.9,2.8,K],[1.6,7.3,3.9,.5,K],[8.5,7.3,3.9,.5,K],[1.6,5.2,3.9,1.9,'#3a3f5c'],[8.5,5.2,3.9,1.9,'#3a3f5c'],...rp(3,i=>[[1.8+g*2.6+i*.3,6.6-i*.5,.5,.5,'#aeb8ff'],[8.7+g*2.6+i*.3,6.6-i*.5,.5,.5,'#aeb8ff']])]));
+ // 빨간 단추
+ const y=hit?10.9:9.7;o.push([11,12.4,9.2,4.2,'#2b2f3a'],[11,12.4,9.2,.5,'#4d5466'],...rp(6,i=>[[11.2+i*1.5,15.2,.8,1.4,Y]]),[12,11.6,7.2,1,'#c9d3da'],[12,12.3,7.2,.35,'#93a1ab'],[12.9,y+.5,5.4,12-y-.5,'#8e1526'],[12.9,y,5.4,1,'#e8283e'],[13.4,y-.5,4.4,.6,'#ff4b5e'],[13.9,y-.2,1.6,.35,'#ffb3bb']);
+ // 아이스 아메리카노
+ o.push([-5.2,5.6,.5,3.4,'#ff6f8e'],[-6.4,8,3.8,.6,'#f4fbff'],[-6.1,8.6,3.2,4,'#6b3f26'],[-6.1,8.6,3.2,.7,'#a0683f'],[-5.7,9,1,1,'#e9f6ff',.75],[-4.4,9.5,1,1,'#e9f6ff',.6],[-5.5,12.6,2.2,.4,'#4a2a18'],[-6.1,10.5,3.2,1.2,'#f4fbff'],...k.arms);
+ if(hit){const s=f*.35;o.push(...[[11-s,8.6],[11.6-s,10.2],[20-.6+s,8.6],[19+s,10.2]].map(([x,z])=>[x,z,1.3,.45,'#fff']),[13.4,6.8-s,.45,1.3,'#fff'],[18.6,6.8-s,.45,1.3,'#fff'])}
+ if(all)rp(18,i=>{const q=((f-18)/6+rnd(i)*.6);o.push([q4(-6.4+i*1.5+rnd(i+30)),q4(-4+q*7+i*5%7),.7,f%4<2?.7:.35,['#ff5a7a',Y,'#5bc7ff','#fff','#b58aff'][i%5]]);return[]});
+ return o},
+// 국밥: 눈 오는 날 뚝배기 한 그릇. 튀지는 않아도 든든하다
+soup:(c,f)=>{const o=[[-7,-4.4,28,21,'#d9e6cf'],[-7,5.4,28,7,'#9a6238'],...rp(10,i=>[[-7+i*2.9,5.4,.25,7,'#7f4e2b']]),[-7,5,28,.7,'#6e4224']];
+ // 창밖의 눈
+ o.push([12.6,-3.4,7.6,7.4,'#6e4224'],[13.1,-2.9,6.6,6.4,'#33507a'],...disc(14.4,3.6,1.8,'#e9f1f8').filter(z=>z[1]<3.5),[13.1,2.9,6.6,.7,'#e9f1f8'],...rp(14,i=>[[q4(13.2+rnd(i)*6),q4(-2.8+((f/NF*(1+i%2)+rnd(i+5))%1)*5.6),.4,.4,'#fff']]),[16.2,-2.9,.4,6.4,'#6e4224'],[13.1,.1,6.6,.4,'#6e4224']);
+ // 차림표
+ rp(3,i=>{const x=-6.4+i*2.6;o.push([x+.9,-4.4,.25,1.2,'#6e4224'],[x,-3.3,2.1,6.6,'#b98a55'],[x+.2,-3.1,1.7,6.2,'#fff6df'],...rp(4,j=>[[x+.6,-2.6+j*1.1,.9,.25,j<3?K:'#d62f3f'],[x+.6+(j+i)%2*.6,-2.6+j*1.1,.25,.8,j<3?K:'#d62f3f']]),[x+.5,1.9,1.1,.7,'#d62f3f']);return[]});
+ const l=f<5?0:f<10?(f-5)/5:f<14?1:f<18?1-(f-14)/4:0,ate=f>12&&f<22,px=q4(12.6-l),py=q4(9.4-l*1.4),tx=q4(8.6-l*1.2),ty=py+.6;
+ const k=cat(c,{e:ate?'happy':'open',m:l>.7&&f<13?'open':ate?'smile':'',b:ate&&f%4<2?.35:0,w:ph(f,4),bl:f===3,y:-.4,a:[[2.6,10.4,.2,11.4],[11.4,10.4,px,py]]});
+ // 누빔 조끼와 털모자
+ o.push(...k.body,[1.8,8.6,10.4,5,'#3d6b8f'],...rp(3,i=>[[1.8,9.6+i*1.2,10.4,.25,'#2c5270']]),[6.4,8.6,1.2,5,'#fff1dc'],[1.8,8.4,10.4,.7,'#fff1dc'],...k.head,...k.hat([[1.6,1.5,10.8,1.7,'#fff1dc'],[2.4,.2,9.2,1.4,'#d9523f'],[3.6,-.9,6.8,1.2,'#d9523f'],...rp(4,i=>[[3+i*2.2,.2,.9,1.3,'#b83c2c']]),...disc(7,-1.5,1.2,'#fff1dc')]));
+ // 상
+ o.push([-7,12.4,28,1,'#e0ad6a'],[-7,12.4,28,.3,'#f3cc92'],[-7,13.4,28,3.2,'#b9803f'],...rp(5,i=>[[-5+i*5.6,14.1+i%2*.9,3.4,.2,'#a06c32']]));
+ // 공깃밥과 깍두기
+ o.push(...disc(-3.6,10.9,1.9,'#fff').filter(z=>z[1]<11.2),[-5.9,11,4.6,.6,'#eef4f7'],[-5.7,11.6,4.2,1.6,'#b9c7cf'],[-5.2,13.2,3.2,.5,'#93a4ae'],[-5.2,11.8,.6,1.1,'#e6eef2'],
+  [14.4,12.2,5.6,.6,'#fff'],[14.9,12.8,4.6,.8,'#d9e2e6'],...[[15,11.2],[16.2,11.4],[17.4,11.1],[18.4,11.4],[15.7,10.3],[17,10.2]].map(([x,y],i)=>[x,y,1.1,1.1,i%2?'#e8482f':'#f2694a']),...[[15.2,11.3],[17.2,10.3],[18.6,11.5]].map(([x,y])=>[x,y,.4,.3,'#ffc2a8']));
+ // 뚝배기
+ o.push([1,14.6,12,.9,'#7a4a26'],[1.4,11,11.2,2.6,'#2b2523'],[2,13.6,10,.8,'#2b2523'],[2.8,14.3,8.4,.5,'#1c1716'],[.8,10.4,12.4,1.1,'#453b37'],[1.6,9.9,10.8,.9,'#453b37'],[2,10.1,10,.9,'#f0a05a'],[2.4,10.1,9.2,.35,'#ffc987'],[2.2,12,1,1.2,'#5a4d48'],
+  ...rp(6,i=>[[3+i*1.45,10.1+(i+Math.floor(f/3))%2*.35,.7,.35,['#5fae4b','#fff3d6','#8fd06a','#c9683a','#5fae4b','#fff3d6'][i]]]),...rp(4,i=>(f+i*5)%12<6?[[3.4+i*2.3,9.8,.6,.5,'#ffe3b8']]:[]));
+ // 숟가락
+ o.push([tx+.5,ty-.2,px-tx,.6,'#8fa0aa'],[tx+.5,ty-.1,px-tx,.3,'#eef4f7'],[tx-1.2,ty-.4,1.9,1,'#8fa0aa'],[tx-1,ty-.3,1.5,.6,l>.1&&f<13?'#ffc987':'#eef4f7'],...k.arms);
+ // 김
+ rp(9,i=>{const q=(f/NF*1+i/9)%1,x=[1.4,4.4,9.6,12.4,3,11,-4,-3,6.6][i];o.push([q4(x+Math.sin(q*7+i)*.7),q4((i===6||i===7?9.4:9)-q*8.6),1.1,1.3,'#fff',.6*(1-q)]);return[]});
  return o}
 });
 // 멈춘 그림으로 좋은 장이 0번이 되도록 민다
-const OFF={mix:4,iron:12,off:15,doctor:9,streak:12,newbie:18,commit:6,early:8,night:13,hacker:5,writer:14,craft:3,focus:3,rapid:2,link:2,tower:2,duo:2,snail:20,bridge:20,scribe:20},
+const OFF={mix:4,iron:12,off:15,doctor:9,streak:12,newbie:18,commit:6,early:8,night:13,hacker:5,writer:14,craft:3,focus:3,rapid:2,link:2,tower:2,duo:2,snail:20,bridge:20,scribe:20,click:20,soup:15},
  clip=z=>{const x=Math.max(-7,z[0]),y=Math.max(-4.4,z[1]),X=Math.min(21,z[0]+z[2]),Z=Math.min(16.3,z[1]+z[3]);return X-x>.01&&Z-y>.01&&!(z[5]<=0)?[x,y,X-x,Z-y,z[4],z[5]]:0},
  at=(t,c,f)=>SC[t](c,(f+(OFF[t]||0))%NF).map(clip).filter(Boolean);
 return{COAT,SC:at,paint(g,t,c,f,s){for(const z of at(t,c,f)){g.globalAlpha=z[5]??1;g.fillStyle=z[4];const a=Math.round((z[0]+7)*s),b=Math.round((z[1]+4.4)*s);g.fillRect(a,b,Math.round((z[0]+z[2]+7)*s)-a,Math.round((z[1]+z[3]+4.4)*s)-b)}g.globalAlpha=1}}})();
@@ -605,19 +647,19 @@ const GR=[[T('브론즈'),'#e8a06a','#57331f','#2a1710'],[T('실버'),'#d7e1e6',
 const Z=(k,a,b)=>Object.assign(s=>s[k]>0?Math.min(1.6,Math.log(s[k]/a)/Math.log(b/a)):-9,{k,a,b});
 const TY={ // 이름, 설명, 점수, 카드 문장, 특징 한 줄
  streak:[T('개근상 고양이'),T('하루도 안 빼고 이어서 써요'),Z('best',14,40),s=>[T`${s.best}일 동안`,T('하루도 안 쉬었어요')],s=>T`최장 연속 ${s.best}일`],
- night:[T('밤샘 고양이'),T('밤 10시~새벽 4시에 깨어나요'),Z('night',.1,.38),s=>[T`메시지의 ${P(s.night)}를`,T('밤 10시 넘어 보냈어요')],s=>T`밤 10시 이후 ${P(s.night)}`],
+ night:[T('밤샘 고양이'),T('밤 10시~새벽 4시에 깨어나요'),Z('night',.1,.38),s=>[T('자려고 누웠는데 버그'),T`메시지의 ${P(s.night)}가 밤 10시 이후예요`],s=>T`밤 10시 이후 ${P(s.night)}`],
  early:[T('새벽 고양이'),T('아침 9시 전에 이미 시작해요'),Z('early',.05,.24),s=>[T`메시지의 ${P(s.early)}를`,T('아침 9시 전에 보냈어요')],s=>T`아침 9시 전 ${P(s.early)}`],
  lunch:[T('점심시간 고양이'),T('12시에도 밥 대신 일을 시켜요'),Z('lunch',.08,.17),s=>[T`메시지의 ${P(s.lunch)}를`,T('점심시간에 보냈어요')],s=>T`점심시간 ${P(s.lunch)}`],
- off:[T('퇴근 직전 고양이'),T('오후 5~7시에 일을 몰아서 시켜요'),Z('off',.22,.38),s=>[T`메시지의 ${P(s.off)}를`,T('퇴근 무렵에 보냈어요')],s=>T`오후 5~7시 ${P(s.off)}`],
+ off:[T('퇴근 직전 고양이'),T('오후 5~7시에 일을 몰아서 시켜요'),Z('off',.22,.38),s=>[T('이것만 시키고 퇴근할게여'),T`메시지의 ${P(s.off)}가 오후 5~7시예요`],s=>T`오후 5~7시 ${P(s.off)}`],
  weekend:[T('주말 고양이'),T('토요일과 일요일에도 만나요'),Z('we',.08,.3),s=>[T`메시지의 ${P(s.we)}를`,T('주말에 보냈어요')],s=>T`주말 ${P(s.we)}`],
  multi:[T('저글링 고양이'),T('프로젝트를 한꺼번에 여러 개 굴려요'),Z('busy',8,22),s=>[T`프로젝트 ${s.busy}개를`,T('한꺼번에 굴렸어요')],s=>T`굴린 프로젝트 ${s.busy}개`],
  focus:[T('한 우물 고양이'),T('프로젝트 하나만 깊게 파요'),Z('top',.6,.92),s=>[T`메시지의 ${P(s.top)}를`,T('프로젝트 하나에 쏟았어요')],s=>T`한 프로젝트에 ${P(s.top)}`],
- burst:[T('몰아치기 고양이'),T('평소엔 조용하다 하루에 몰아쳐요'),Z('burst',6,18),s=>[T('제일 달린 날엔'),T`평소의 ${s.burst.toFixed(1)}배를 보냈어요`],s=>s.max?T`하루 최고 ${N(s.max)}개`:T`평소의 ${s.burst.toFixed(1)}배를 하루에`],
+ burst:[T('몰아치기 고양이'),T('평소엔 조용하다 하루에 몰아쳐요'),Z('burst',6,18),s=>[T('설명할 시간이 없어, 빨리 타'),T`하루에 평소의 ${s.burst.toFixed(1)}배를 보냈어요`],s=>s.max?T`하루 최고 ${N(s.max)}개`:T`평소의 ${s.burst.toFixed(1)}배를 하루에`],
  chat:[T('수다쟁이 고양이'),T('하루에도 쉴 새 없이 말을 걸어요'),Z('avg',32,100),s=>[T('쓰는 날마다 평균'),T`${N(s.avg)}번 말을 걸었어요`],s=>T`하루 평균 ${N(s.avg)}개`],
  research:[T('탐정 고양이'),T('읽고 찾고 조사하는 일이 많아요'),Z('res',.35,.6),s=>[T`도구 실행의 ${P(s.res)}가`,T('읽고 찾는 일이었어요')],s=>T`읽기·조사 ${P(s.res)}`],
  terminal:[T('터미널 고양이'),T('명령 실행으로 다 해결해요'),Z('cmd',.45,.7),s=>[T`도구 실행의 ${P(s.cmd)}가`,T('명령 실행이었어요')],s=>T`명령 실행 ${P(s.cmd)}`],
  craft:[T('목수 고양이'),T('파일을 쓰고 고치는 손이 바빠요'),Z('edit',.16,.36),s=>[T`도구 실행의 ${P(s.edit)}가`,T('파일을 쓰고 고치는 일이었어요')],s=>T`파일 쓰기·수정 ${P(s.edit)}`],
- link:[T('안테나 고양이'),T('슬랙, 노션 같은 외부 서비스와 이어져요'),Z('mcp',.05,.24),s=>[T`도구 실행의 ${P(s.mcp)}가`,T('외부 서비스 연결이었어요')],s=>T`외부 서비스 ${P(s.mcp)}`],
+ link:[T('안테나 고양이'),T('슬랙, 노션 같은 외부 서비스와 이어져요'),Z('mcp',.05,.24),s=>[T('슬랙 야호, 노션 야호'),T`외부 서비스 연결이 ${P(s.mcp)}예요`],s=>T`외부 서비스 ${P(s.mcp)}`],
  lead:[T('대장 고양이'),T('에이전트를 불러 일을 나눠 맡겨요'),Z('ag',.12,.55),s=>[T`에이전트에게 ${N(s.agn)}번`,T('일을 맡겼어요')],s=>T`에이전트 호출 ${N(s.agn)}번`],
  surf:[T('서핑 고양이'),T('웹 조사를 많이 시켜요'),Z('web',.07,.22),s=>[T`도구 실행의 ${P(s.web)}가`,T('웹 조사였어요')],s=>T`웹 조사 ${P(s.web)}`],
  marathon:[T('마라톤 고양이'),T('대화 하나를 길게 이어가요'),Z('per',40,130),s=>[T('대화 하나에 평균'),T`메시지 ${N(s.per)}개를 보냈어요`],s=>T`대화 하나에 메시지 ${N(s.per)}개`],
@@ -631,8 +673,14 @@ const TY={ // 이름, 설명, 점수, 카드 문장, 특징 한 줄
  snail:[T('우렁각시 고양이'),T('자리를 비운 사이 일을 해 놔요'),Z('away',.03,.15),s=>[T`도구 실행의 ${P(s.away)}가`,T('자리 비운 사이에 돌아갔어요')],s=>T`자리 비운 사이 ${P(s.away)}`],
  bridge:[T('돌다리 고양이'),T('테스트와 빌드로 두들겨 보고 건너요'),Z('chk',.06,.2),s=>[T`명령 실행의 ${P(s.chk)}가`,T('테스트와 빌드였어요')],s=>T`테스트·빌드 ${P(s.chk)}`],
  scribe:[T('서기 고양이'),T('코드보다 문서를 많이 써요'),Z('doc',.25,.6),s=>[T`쓰고 고친 파일의 ${P(s.doc)}가`,T('문서였어요')],s=>T`문서 작업 ${P(s.doc)}`],
+ click:[T('딸깍 고양이'),T('한마디만 하면 끝까지 알아서 가요'),Z('turn',3,10),s=>[T('딸깍, 한마디면'),T`도구가 ${s.turn}번 돌아가요`],s=>T`한마디에 도구 ${s.turn}번`],
+ soup:[T('국밥 고양이'),T('튀지는 않아도 든든해요'),()=>0,()=>[T('튀는 습관은 없지만'),T('국밥처럼 든든해요')],()=>''],
  newbie:[T('새싹 고양이'),T('메시지가 아직 50개 미만'),()=>0,s=>[T('이제 막'),T('시작했어요')],s=>T`메시지 ${N(s.n)}개`]};
 
+// 습관의 계열. 카드의 특징 세 줄이 한 계열로 몰리지 않게, 어느 정도 튀는 습관(LOW) 안에서는 다른 계열을 먼저 고른다
+const KIND=[['night','early','lunch','off','weekend','monday'],['streak','burst','gap'],['multi','focus'],['chat'],['research','surf','terminal','craft','link'],['lead','snail','marathon','bridge','click','writer'],['commit','scribe'],['duo','mix']],LOW=.25,
+ vary=(had,l,z)=>{const of=t=>KIND.findIndex(k=>k.includes(t)),use=new Set(had.map(of)),a=l.filter(t=>z(t)>=LOW&&!use.has(of(t))&&use.add(of(t)));return[...a,...l.filter(t=>!a.includes(t))]},
+ ODD=['newbie','soup'],DULL=.7; // 습관으로 정해지지 않는 고양이와, 가장 튀는 습관도 이 점수가 안 되면 국밥 고양이가 되는 기준
 // 콤보: 가장 튀는 습관과 짝이 되는 습관까지 0.5점을 넘으면 두 가지를 합친 고양이가 된다
 const CB={ // 짝, 이름, 설명, 카드 문장
  iron:[['streak','multi'],T('철인 고양이'),T('매일 쓰면서 프로젝트도 여러 개'),[T('하루도 안 쉬면서'),T('프로젝트 여러 개를 들어요')]],
@@ -649,10 +697,10 @@ const CB={ // 짝, 이름, 설명, 카드 문장
  doctor:[['research','surf'],T('박사 고양이'),T('코드도 웹도 끝까지 파헤쳐요'),[T('답이 나올 때까지'),T('읽고 또 찾아요')]]},
  // 털: 둘째로 튀는 습관, 콤보면 셋째로 튀는 습관으로 정한다. 배경이 어두운 장면(DIM)에서는 까만 털이 묻혀서 그다음 습관의 털을 쓴다
  DIM=['night','burst','terminal','gap','iron','hacker','boss','master','train','rocket'],
- FUR={cheese:['streak','lunch','duo'],black:['night','gap','monday','snail'],white:['early','weekend','writer','bridge'],calico:['multi','mix','off'],tabby:['burst','marathon','surf'],siam:['link','research','scribe'],blue:['terminal','commit','craft'],tux:['chat','lead','focus']},
+ FUR={cheese:['streak','lunch','duo','click'],black:['night','gap','monday','snail'],white:['early','weekend','writer','bridge'],calico:['multi','mix','off'],tabby:['burst','marathon','surf'],siam:['link','research','scribe'],blue:['terminal','commit','craft'],tux:['chat','lead','focus']},
  kin=s=>s.co||s.type,info=k=>CB[k]?CB[k].slice(1):TY[k],
  // 첫 습관과 짝이 맞는 것 중 가장 센 것을 고른다. 갤러리도 카드 값으로 똑같이 계산한다
- mate=(s,l)=>{let b=.5,m=null;if(s.type!=='newbie')for(const k in CB){const o=CB[k][0],t=o.find(x=>x!==s.type);if(!o.includes(s.type)||!l.includes(t))continue;const z=TY[t][2](s);if(z>=b){b=z;m=[k,t]}}return m},
+ mate=(s,l)=>{let b=.5,m=null;for(const k in CB){const o=CB[k][0],t=o.find(x=>x!==s.type);if(!o.includes(s.type)||!l.includes(t))continue;const z=TY[t][2](s);if(z>=b){b=z;m=[k,t]}}return m},
  dress=s=>{const m=mate(s,s.tr);s.co=m&&m[0];const l=s.tr.filter(x=>!m||x!==m[1]),t=l[0],u=l.map(x=>Object.keys(FUR).find(k=>FUR[k].includes(x)));s.fur=DIM.includes(kin(s))?u.find(k=>!COAT[k].dark)||'cheese':u[0];s.ln=m?[s.type,m[1],t]:s.tr;return s};
 
 function stats(d){
@@ -668,9 +716,9 @@ function stats(d){
  const lv=a=>Math.max(a-(d.old||0),Math.min(a,50))||1,rt=(a,b,m)=>b>=m?(a||0)/b:0;
  const us=Object.values(d.by||{}),mt=sum(d.models.map(x=>x[1]))||1,com=sum(Object.values(d.commits));
  const st=day(end);st.setDate(st.getDate()-best+1);
- const s={ks,mk,n,avg:n/mk.length,com,gap,per:n/(d.sessions||1),cpc:rt(com,Object.keys(d.commits).length,10),mon:d.dow[0]/n,opm:d.out/lv(n-((d.by||{}).kiro||0)),tpm:tt/lv(n),run,away:rt(d.away,d.clock,200),chk:rt(d.check,tl['명령 실행']||0,50),doc:rt(d.doc,tl['파일 쓰기·수정']||0,20),duo:us.length>1?1-Math.max(...us)/n:0,mix:d.models.length?1-Math.max(...d.models.map(x=>x[1]))/mt:0,cd:Object.keys(d.commits).length,max,maxd:mk[v.indexOf(max)],best,end,start:key(st),act:ks.length,night:h(22,23,0,1,2,3),early:h(5,6,7,8),we:(d.dow[5]+d.dow[6])/n,busy:d.busy,top:d.top/n,burst:mk.length<10?0:max/(n/mk.length),lunch:h(12),off:h(17,18),res:((tl['파일 읽기·검색']||0)+(tl['웹 조사']||0))/tt,cmd:(tl['명령 실행']||0)/tt,edit:(tl['파일 쓰기·수정']||0)/tt,mcp:(tl['외부 서비스 연결']||0)/tt,ag:agn/lv(n),agn,tt,web:(tl['웹 조사']||0)/tt};
+ const s={ks,mk,n,avg:n/mk.length,com,gap,per:n/(d.sessions||1),cpc:rt(com,Object.keys(d.commits).length,10),mon:d.dow[0]/n,opm:d.out/lv(n-((d.by||{}).kiro||0)),tpm:tt/lv(n),run,away:rt(d.away,d.clock,200),chk:rt(d.check,tl['명령 실행']||0,50),doc:rt(d.doc,tl['파일 쓰기·수정']||0,20),turn:d.turn||0,duo:us.length>1?1-Math.max(...us)/n:0,mix:d.models.length?1-Math.max(...d.models.map(x=>x[1]))/mt:0,cd:Object.keys(d.commits).length,max,maxd:mk[v.indexOf(max)],best,end,start:key(st),act:ks.length,night:h(22,23,0,1,2,3),early:h(5,6,7,8),we:(d.dow[5]+d.dow[6])/n,busy:d.busy,top:d.top/n,burst:mk.length<10?0:max/(n/mk.length),lunch:h(12),off:h(17,18),res:((tl['파일 읽기·검색']||0)+(tl['웹 조사']||0))/tt,cmd:(tl['명령 실행']||0)/tt,edit:(tl['파일 쓰기·수정']||0)/tt,mcp:(tl['외부 서비스 연결']||0)/tt,ag:agn/lv(n),agn,tt,web:(tl['웹 조사']||0)/tt};
  for(const k in s)if(typeof s[k]==='number')s[k]=Math.round(s[k]*1e4)/1e4; // 갤러리로 보내는 값과 같은 자리에서 끊어야 거기서도 같은 고양이가 나온다
- const rk=Object.keys(TY).filter(t=>t!=='newbie').sort((a,b)=>TY[b][2](s)-TY[a][2](s));s.type=n<50?'newbie':rk[0];const ot=rk.filter(t=>t!==s.type),m=mate(s,ot);s.tr=(m?[m[1],...ot.filter(t=>t!==m[1])]:ot).slice(0,3);s.gr=grade(s);return dress(s)}
+ const z=t=>TY[t][2](s),rk=Object.keys(TY).filter(t=>!ODD.includes(t)).sort((a,b)=>z(b)-z(a));s.type=n<50?'newbie':z(rk[0])<DULL?'soup':rk[0];const ot=rk.filter(t=>t!==s.type),m=mate(s,ot),hd=m?[m[1]]:[];s.tr=[...hd,...vary([s.type,...hd],ot.filter(t=>!hd.includes(t)),z)].slice(0,3);s.gr=grade(s);return dress(s)}
 
 const FF='BHS,Pretendard,Apple SD Gothic Neo,Malgun Gothic,sans-serif',F2='Pretendard,Apple SD Gothic Neo,Malgun Gothic,sans-serif';
 const beam=f=>`M${520+f} 0h170L${250+f} 1200H${80+f}z`,bx=(i,f)=>i<12?0:Math.max(-700,Math.min(900,f<6?f*150:(f-24)*60)), // 다이아부터 빛줄기가 지나간다
@@ -689,8 +737,8 @@ ${s.art?`<path d="M657 616H752V630a20 20 0 0 1-20 20H641V632a16 16 0 0 1 16-16z"
 <path d="M52 940H748" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>
 <g font-family="${F2}" fill="#fff" font-size="${KO?38:34}">${s.ln.map((x,i)=>`<rect x="54" y="${975+i*58}" width="16" height="16" fill="${Yl}"/><text x="90" y="${996+i*58}">${TY[x][4](s)}</text>`).join('')}</g>${gem(G,'x="640" y="962" width="108" height="84"')}<text x="748" y="1112" text-anchor="end" font-family="${FF}" font-size="${KO?44:36}" fill="${Yl}">${g.name}</text>${GAL.url?`<text class="url" x="400" y="1167" text-anchor="middle" font-family="${F2}" font-size="23" font-weight="600" fill="#fff" fill-opacity=".72">${E(GAL.url.replace(/^https?:\/\/|\/$/g,''))}</text>`:''}</svg>`}
 // 갤러리로 보내는 값: 카드에 보이는 것만
-const VAL={streak:'best',night:'night',early:'early',lunch:'lunch',off:'off',weekend:'we',multi:'busy',focus:'top',burst:'burst',chat:'avg',research:'res',terminal:'cmd',craft:'edit',link:'mcp',lead:'agn',newbie:'n',surf:'web',marathon:'per',commit:'cpc',monday:'mon',writer:'opm',gap:'gap',duo:'duo',mix:'mix',snail:'away',bridge:'chk',scribe:'doc'},
- toCard=(s,year)=>({type:s.type,tr:s.tr,act:s.act,g:s.gr.i,year,v:Object.fromEntries([VAL[s.type],...s.tr.flatMap(t=>t==='burst'?['max','burst']:t==='lead'?['agn','ag']:VAL[t])].map(k=>[k,Math.round(s[k]*1e4)/1e4]))}),
+const VAL={streak:'best',night:'night',early:'early',lunch:'lunch',off:'off',weekend:'we',multi:'busy',focus:'top',burst:'burst',chat:'avg',research:'res',terminal:'cmd',craft:'edit',link:'mcp',lead:'agn',newbie:'n',surf:'web',marathon:'per',commit:'cpc',monday:'mon',writer:'opm',gap:'gap',duo:'duo',mix:'mix',snail:'away',bridge:'chk',scribe:'doc',click:'turn'},
+ toCard=(s,year)=>({type:s.type,tr:s.tr,act:s.act,g:s.gr.i,year,v:Object.fromEntries([VAL[s.type],...s.tr.flatMap(t=>t==='burst'?['max','burst']:t==='lead'?['agn','ag']:VAL[t])].filter(Boolean).map(k=>[k,Math.round(s[k]*1e4)/1e4]))}),
  fromCard=(c,art)=>dress({type:c.type,tr:c.tr,act:+c.act,...Object.fromEntries(Object.entries(c.v).map(([k,v])=>[k,+v])),gr:{i:c.g,g:GR[Math.floor(c.g/3)],name:gn(c.g)},art}),
  // 갤러리 설정(gallery.json). api 가 있으면 그 주소로 바로 올리고, 없으면 repo 의 GitHub 이슈 화면을 연다
  GAL=JSON.parse($('gal').textContent)||{},HOME=GAL.url&&GAL.url+(KO?'':'en/'),ADM=GAL.admin||T('갤러리 관리자'),
@@ -721,7 +769,7 @@ async function gif(W,H,shot,tell){
    if(e!==undefined)p=e;else{em(p);if(nx<4096){tb.set(k,nx);if(nx===1<<cs&&cs<12)cs++;nx++}else{em(256);tb=new Map;cs=9;nx=258}p=v}}
   em(p);em(257);if(nb)blk.push(acc&255);fl();out.push(0);prev=ix}
  w(59);return new Blob([new Uint8Array(out)],{type:'image/gif'})}
-const MID={bridge:-3.4,snail:1.2,commit:-3.3,train:-3,rapid:-4.2},EM=8.8,
+const MID={click:-3,bridge:-3.4,snail:1.2,commit:-3.3,train:-3,rapid:-4.2},EM=8.8,
  // 장면에 작은 빈틈이 있으면 첫 바탕색으로 메운다. cut 이면 고양이가 꽉 차게 정사각형으로 자른다
  shot=(g,t,c,f,s,cut)=>{const{width:w,height:h}=g.canvas;g.globalAlpha=1;g.fillStyle=ART(t,c,f)[0][4];g.fillRect(0,0,w,h);if(cut)g.setTransform(1,0,0,1,-Math.round((14+(MID[t]||0))*s-w/2),-Math.round(3.4*s));paint(g,t,c,f,s);g.setTransform(1,0,0,1,0,0)},
  // 카드의 고양이를 128px 슬랙 이모지로. 작게 봐도 얼굴이 보이게 고양이 둘레만 자른다. 커스텀은 그림에 적힌 자리(가운데 x, 위쪽 y, 폭)를 쓴다
@@ -793,7 +841,7 @@ $('emo').onclick=async()=>{const b=$('emo');if(b.disabled)return;b.disabled=true
 const tip=$('tip');document.addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('[data-t]');tip.hidden=!t;if(t){tip.textContent=t.dataset.t;tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,e.clientX+12))+'px';tip.style.top=Math.max(8,e.clientY-42)+'px'}});
 
 // 결산 링크. 숫자를 줄여서 주소의 # 뒤에 통째로 담는다. # 뒤는 서버로 가지 않고, 받은 사람 브라우저가 바로 그린다
-const TL=['명령 실행','파일 읽기·검색','파일 쓰기·수정','웹 조사','외부 서비스 연결','에이전트에 맡김','기타'],UA=['claude','codex','kiro'],SUM=['prompts','responses','out','cache','sessions','busy','top','old','clock','away','check','doc'],bad=()=>{throw Error('bad link')},
+const TL=['명령 실행','파일 읽기·검색','파일 쓰기·수정','웹 조사','외부 서비스 연결','에이전트에 맡김','기타'],UA=['claude','codex','kiro'],SUM=['prompts','responses','out','cache','sessions','busy','top','old','clock','away','check','doc','turn'],bad=()=>{throw Error('bad link')},
  pipe=async(b,T,m=1e5)=>{const r=new Blob([b]).stream().pipeThrough(new T('deflate-raw')).getReader(),a=[];for(let n=0;;){const{done,value}=await r.read();if(done)break;if((n+=value.length)>m){r.cancel();bad()}a.push(value)}return new Uint8Array(await new Blob(a).arrayBuffer())},
  pack=async(d,n)=>{const at=k=>Math.round((Date.parse(k)-Date.parse(d.year+'-01-01'))/864e5),gaps=l=>{let p=0;return l.sort((a,b)=>a[0]-b[0]).flatMap(([i,...v])=>{const g=i-p;p=i;return[g,...v]})},tl=TL.map(()=>0);
   for(const[t,v]of d.tools)tl[TL.includes(t)?TL.indexOf(t):6]+=v;
@@ -805,7 +853,7 @@ const TL=['명령 실행','파일 읽기·검색','파일 쓰기·수정','웹 �
   const[ver,year,n,dy,cm,sn,hr,dw,su,by,mo,tl]=list(o,12);if(ver!==1||num(year,2100)<2025||typeof n!=='string'||!/^[\p{L}\p{N} ._-]{0,10}$/u.test(n))bad();
   const key=i=>{const k=new Date(Date.UTC(year,0,1+i)).toISOString().slice(0,10);return k.startsWith(year)?k:bad()},days=a=>{const r={};let i=0;list(a,732,1);for(let j=0;j<a.length;j+=2){i+=num(a[j],366);r[key(i)]=num(a[j+1],1e6)||bad()}return r};
   const d={year,days:days(dy),hours:list(hr,24).map(v=>num(v)),dow:list(dw,7).map(v=>num(v)),commits:days(cm),models:[],tools:list(tl,7).map((v,i)=>[TL[i],num(v)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),by:{}};
-  let i=0;d.seen=list(sn,366,1).map(g=>key(i+=num(g,366)));if(su.length!==7)list(su,12);SUM.forEach((k,j)=>d[k]=j>6&&su.length===7?0:num(su[j])); // 예전 링크에는 일곱 개만 있다
+  let i=0;d.seen=list(sn,366,1).map(g=>key(i+=num(g,366)));if(![7,12].includes(su.length))list(su,SUM.length);SUM.forEach((k,j)=>d[k]=j<su.length?num(su[j]):0); // 예전 링크에는 일곱 개나 열두 개만 있다
   list(by,3,1).forEach((v,j)=>{if(v!==-1)d.by[UA[j]]=num(v)});
   list(mo,40,1);for(let j=0;j<mo.length;j+=2)d.models.push([/^(?:기타|[A-Za-z][\w .-]{0,30})$/.test(mo[j])?mo[j]:bad(),num(mo[j+1])]);
   if(!d.prompts||!Object.keys(d.days).length||!Object.keys(d.by).length)bad();return{name:n.trim(),d}};
