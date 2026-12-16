@@ -25,3 +25,9 @@ export function sort(issues) {
   }
   return { cards, old, broken };
 }
+
+// 커스텀 그림은 GitHub 아이디에 묶여 있다. 카드를 올린 사람 것만 골라 붙이고, 맨 앞 그림이 갤러리에 먼저 보인다
+export function dress(cards, people, read) {
+  const mine = n => own(people, n) ? people[n] : [];
+  return { cards: cards.map(({ name, card, at }) => ({ name, card, at, ...(mine(name).length && { art: mine(name)[0], arts: mine(name) }) })), arts: cards.flatMap(c => mine(c.name)).map(read) };
+}

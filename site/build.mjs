@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { render, gallery } from './render.mjs';
-import { sort } from './cards.mjs';
+import { sort, dress } from './cards.mjs';
 
 const root = join(import.meta.dirname, '..'), g = gallery(), arg = process.argv.slice(2);
 const market = JSON.parse(readFileSync(join(root, '.claude-plugin/marketplace.json'), 'utf8')).name;
@@ -28,9 +28,9 @@ if (arg[0] === '--reply') {
   let issues = [];
   if (arg[0] === '--cards') issues = JSON.parse(readFileSync(arg[1], 'utf8'));
   else for (let p = 1, l; !l || l.length === 100; p++) issues.push(...l = await api(`issues?labels=card&state=open&per_page=100&page=${p}`));
-  const r = sort(issues), out = join(root, 'dist');
+  const r = sort(issues), out = join(root, 'dist'), custom = id => JSON.parse(readFileSync(join(root, 'site/customs', id + '.json'), 'utf8'));
   mkdirSync(out, { recursive: true });
-  writeFileSync(join(out, 'index.html'), render(g, market, { cards: r.cards.map(({ name, card, at }) => ({ name, card, at })), arts: [] }));
+  writeFileSync(join(out, 'index.html'), render(g, market, dress(r.cards, custom('_people'), custom)));
   copyFileSync(join(root, 'site/og.png'), join(out, 'og.png'));
   writeFileSync(join(root, 'result.json'), JSON.stringify(r));
   console.log(`카드 ${r.cards.length}장, 예전 카드 ${r.old.length}장, 읽지 못한 카드 ${r.broken.length}장`);

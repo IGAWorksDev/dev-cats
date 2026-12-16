@@ -38,6 +38,7 @@ footer{background:var(--teal);color:#fff;padding:clamp(40px,5vw,64px) max(5vw,16
 footer .cmd{display:flex;align-items:stretch;margin-top:8px;background:#072d31;border-radius:8px;overflow:hidden}.cmd code{flex:1;padding:11px 14px;font:400 15px/1.5 Consolas,Menlo,monospace;word-break:break-word;user-select:all}.cmd button{border-radius:0;box-shadow:none;background:#ffffff1f;font-size:15px;white-space:nowrap}
 footer details{margin-top:22px}summary{cursor:pointer;font-weight:700;min-height:44px;padding:10px 0}details ul{margin:4px 0 0;padding-left:20px;font-size:15px}details li{margin:10px 0}
 code{font:inherit;font-weight:700}
+.cu{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}.cu[hidden]{display:none}.cu button{flex:none;font-size:15px;padding:8px 14px;box-shadow:inset 0 0 0 2px #ffffff8c}.cu button[aria-pressed=true]{background:#ffd54a;color:#1c1210;box-shadow:none}#dlg:has(.cu:not([hidden])) #big svg{width:min(100%,calc((96vh - 180px)/1.5))}@media(max-width:560px){.cu{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding-bottom:6px}}
 .bt{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}dialog .bt button{margin:0}#who{background:#fff;color:var(--dark);box-shadow:none;}#em{background:#fff;color:var(--dark);box-shadow:none;font-variant-numeric:tabular-nums}
 #mk{background:var(--bg);color:var(--ink);width:min(1120px,94vw);height:min(820px,94dvh);max-height:none;border-radius:14px;overflow:hidden}#mk[open]{display:flex;flex-direction:column}#mk button{margin:0}
 #mk>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}#mk h2{font-size:26px}
@@ -60,12 +61,12 @@ code{font:inherit;font-weight:700}
 <li><b>결산 돌리기</b> <span>클로드코드나 Codex를 새로 열고 "연말 결산 해줘"라고 하면 결산 페이지가 열려요.</span></li>
 <!--github--><li><b>올리기</b> <span>결산 페이지에서 <b>갤러리에 올리기</b>를 누르면 값이 채워진 GitHub 화면이 열려요. 맨 아래 초록 버튼을 누르면 몇 분 뒤에 여기 나와요.</span></li></ol>
 <div class="end"><p>기록은 내 PC에서만 세고, 올리기 전에는 아무것도 나가지 않아요. 올리면 GitHub 아이디와 카드에 보이는 내용, 고양이를 정하는 데 쓴 숫자만 공개돼요. 내리려면 올릴 때 만든 GitHub 이슈를 닫으면 돼요.</p>
-<p>등급은 재미로 정한 거라 일을 잘했는지와는 상관없어요. <a href="https://www.igaworks.com/">IGAWorks</a>에서 재미로 만들었고, Anthropic이나 OpenAI의 공식 도구가 아니에요. <a href="https://github.com/{{repo}}">GitHub에서 코드 보기</a></p></div><!--/github-->
+<p>등급은 재미로 정한 거라 일을 잘했는지와는 상관없어요. CUSTOM이 붙은 카드는 따로 그려서 만든 한정판이에요. <a href="https://www.igaworks.com/">IGAWorks</a>에서 재미로 만들었고, Anthropic이나 OpenAI의 공식 도구가 아니에요. <a href="https://github.com/{{repo}}">GitHub에서 코드 보기</a></p></div><!--/github-->
 <!--api--><li><b>올리기</b> <span>결산 페이지에서 <b>갤러리에 올리기</b>를 누르고 닉네임을 넣으면 돼요. 히든 코드를 받았다면 <b>히든 코드가 있어요</b>부터 눌러주세요.</span></li></ol>
 <details><summary>설치가 안 되거나 올리기 버튼이 안 보여요</summary><ul><li><b>저장소를 찾을 수 없다고 나오면</b> 접근 권한이 없는 거예요. {{admin}}에게 깃허브 아이디를 알려주세요.</li><li><b>로그인이나 인증 오류가 나면</b> 터미널에서 <code>gh auth login</code>, <code>gh auth setup-git</code>을 차례로 하고 다시 해보세요.</li><li><b>올리기 버튼이 안 보이면</b> 예전 판이에요. 터미널에서 아래를 넣고, 새로 열어서 결산을 다시 돌려주세요.
 <div class="two"><div><h3>클로드코드</h3><p class="cmd"><code>claude plugin marketplace update {{market}}</code><button>복사</button></p><p class="cmd"><code>claude plugin update year-in-review@{{market}}</code><button>복사</button></p></div><div><h3>Codex</h3><p class="cmd"><code>codex plugin marketplace upgrade {{market}}</code><button>복사</button></p></div></div></li></ul></details>
 <p>이 갤러리는 링크가 있으면 누구나 볼 수 있어요. 닉네임과 카드에 보이는 내용, 고양이를 정하는 데 쓴 숫자만 올라오고, 올린 사람이 언제든 내릴 수 있어요. 등급은 재미로 정한 거라 일을 잘했는지와는 상관없어요.</p><!--/api--></div></footer>
-<dialog id="dlg" aria-label="카드 크게 보기"><div id="big"></div><div class="bt"><button id="em">슬랙 이모지로 받기</button><a id="who" class="btn" target="_blank" rel="noopener noreferrer" hidden></a><button id="x" class="go">닫기</button></div></dialog>
+<dialog id="dlg" aria-label="카드 크게 보기"><div id="big"></div><div id="cu" class="cu" role="group" aria-label="커스텀 고르기" hidden></div><div class="bt"><button id="em">슬랙 이모지로 받기</button><a id="who" class="btn" target="_blank" rel="noopener noreferrer" hidden></a><button id="x" class="go">닫기</button></div></dialog>
 <dialog id="mk" aria-labelledby="mh"><div><h2 id="mh">나만의 고양이 만들기</h2><button id="mx">닫기</button></div>
 <div class="mk"><div><canvas id="mv" width="560" height="414" role="img"></canvas><div class="nm"><div><p id="mn"></p><p id="mw"></p></div><button data-o="any">아무거나</button></div>
 <div class="act"><button data-o="gif">움직이는 그림 (GIF)</button><button data-o="png">멈춘 그림 (PNG)</button><button data-o="emo">슬랙 이모지 (GIF)</button></div><p id="ms" role="status"></p></div>
@@ -89,15 +90,17 @@ function draw(){
  [...$('grid').querySelectorAll('button')].forEach((b,i)=>{const s=A[b.dataset.i].s;b.go=()=>move(b,s,(f+i*5)%NF);ob.observe(b)})}
 async function open(){
  say('고양이를 부르고 있어요.');const j=GAL.api?await call('list',{}):JSON.parse($('cards').textContent),arts=Object.fromEntries(j.arts.map(a=>[a.id,unpack(a)]));
- A=j.cards.filter(c=>c.card&&Object.hasOwn(TY,c.card.type)&&c.card.tr.every(t=>Object.hasOwn(TY,t))).map(c=>({name:String(c.name),year:+c.card.year,s:fromCard(c.card,c.art?arts[c.art]||null:null)}));
+ A=j.cards.filter(c=>c.card&&Object.hasOwn(TY,c.card.type)&&c.card.tr.every(t=>Object.hasOwn(TY,t))).map(c=>({name:String(c.name),year:+c.card.year,s:fromCard(c.card,c.art?arts[c.art]||null:null),arts:(c.arts||[]).map(a=>arts[a]).filter(Boolean)}));
  $('cnt').textContent=A.length?`모인 고양이 ${N(A.length)}마리`:'아직 모인 고양이가 없어요';say('');draw();
  const me=decodeURIComponent(location.hash.slice(1)).toLowerCase(),x=me&&A.find(x=>x.name.toLowerCase()===me);if(x)zoom(x)} // 주소 뒤에 #이름을 붙이면 그 카드가 바로 열린다
-const zoom=x=>{big=x;$('big').innerHTML=full(x,'b',f);$('em').textContent='슬랙 이모지로 받기';const w=$('who');w.hidden=!!GAL.api;w.textContent='@'+x.name;w.href='https://github.com/'+encodeURIComponent(x.name);$('dlg').showModal()};
+const wear=a=>{big={...big,s:{...big.s,art:a}};$('big').innerHTML=full(big,'b',f);$('em').textContent='슬랙 이모지로 받기';[...$('cu').children].forEach((b,i)=>b.setAttribute('aria-pressed',(big.arts[i]||null)===a))}, // 커스텀이 여러 장이면 크게 본 화면에서 골라 본다
+ zoom=x=>{big=x;$('cu').hidden=!x.arts.length;$('cu').innerHTML=x.arts.length?[...x.arts.map(a=>E(a.label)),'원래 카드'].map(l=>`<button>${l}</button>`).join(''):'';wear(x.s.art);const w=$('who');w.hidden=!!GAL.api;w.textContent='@'+x.name;w.href='https://github.com/'+encodeURIComponent(x.name);$('dlg').showModal()};
 $('mr').onclick=e=>{if(e.target.closest('button')){const n=lim;lim+=STEP;draw();$('grid').children[n].focus()}};
 $('flt').onchange=()=>{pick=$('flt').value;lim=STEP-1;draw()};
 $('grid').onclick=e=>{const b=e.target.closest('button.t');if(b)zoom(A[b.dataset.i])};
 document.querySelector('footer').onclick=async e=>{const b=e.target.closest('.cmd button');if(!b)return;const c=b.previousElementSibling;try{await navigator.clipboard.writeText(c.textContent);b.textContent='복사됨';setTimeout(()=>b.textContent='복사',1500)}catch{getSelection().selectAllChildren(c)}};
 $('em').onclick=async()=>{const b=$('em'),x=big;if(!x||b.disabled)return;b.disabled=true;let t='받았어요';try{msave(await emo(x.s,p=>b.textContent=`만들고 있어요 ${p}%`),emoName(x.s))}catch{t='만들지 못했어요. 다시 눌러주세요'}b.textContent=t;b.disabled=false};
+$('cu').onclick=e=>{const b=e.target.closest('button');if(b)wear(big.arts[[...$('cu').children].indexOf(b)]||null)};
 $('x').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};$('dlg').onclose=()=>{big=null;$('big').textContent=''};
 // 나만의 고양이 만들기. 고른 그림은 이 브라우저에서 바로 만들고 어디에도 보내지 않는다
 const mk={t:'newbie',c:'cheese',busy:0},fur=c=>COAT[c].n.replace('고양이','털'),ms=t=>$('ms').textContent=t,

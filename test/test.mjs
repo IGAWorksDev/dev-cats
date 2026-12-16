@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync } from
 import { execFileSync } from 'node:child_process';
 import { tmpdir, release } from 'node:os';
 import { join } from 'node:path';
-import { sort } from '../site/cards.mjs';
+import { sort, dress } from '../site/cards.mjs';
 import { render, gallery } from '../site/render.mjs';
 
 const card = { type: 'streak', tr: ['multi', 'marathon', 'commit'], act: 165, g: 13, year: 2026, v: { best: 40, busy: 14, per: 72, cpd: 17 } };
@@ -16,6 +16,12 @@ test('한 사람에 새 카드 한 장만 남고, 이상한 값은 걸러진다'
   assert.deepEqual(r.cards.map(c => [c.name, c.card.g]), [['e', 13], ['a', 3]]);
   assert.deepEqual(r.cards[0].card, card);
   assert.deepEqual([r.old, r.broken], [[1], [5, 4, 3]]);
+});
+
+test('커스텀 그림은 그 GitHub 아이디의 카드에만 붙는다', () => {
+  const r = dress([{ name: 'a', card, at: 1, number: 1 }, { name: 'b', card, at: 2, number: 2 }, { name: 'constructor', card, at: 3, number: 3 }], { a: ['x', 'y'], c: ['z'] }, id => ({ id }));
+  assert.deepEqual(r.cards.map(c => [c.name, c.art, c.arts]), [['a', 'x', ['x', 'y']], ['b', undefined, undefined], ['constructor', undefined, undefined]]);
+  assert.deepEqual(r.arts, [{ id: 'x' }, { id: 'y' }]);
 });
 
 test('갤러리 방식에 맞는 페이지가 나오고 올리기 키는 들어가지 않는다', () => {
