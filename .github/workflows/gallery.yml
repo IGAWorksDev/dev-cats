@@ -23,7 +23,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy3.outputs.page_url }}
     env:
       GITHUB_TOKEN: ${{ github.token }}
     steps:
@@ -38,6 +38,19 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+      # 방금 올린 파일을 GitHub 이 바로 찾지 못해 실패할 때가 있다. 잠시 기다렸다가 두 번까지 다시 한다
       - id: deploy
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 20
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - if: steps.deploy2.outcome == 'failure'
+        run: sleep 60
+      - id: deploy3
+        if: steps.deploy2.outcome == 'failure'
         uses: actions/deploy-pages@v5
       - run: node site/build.mjs --reply
