@@ -24,8 +24,8 @@ export function render(g, market, list = null, lang = 'ko') {
   const [on, off] = g.api ? ['api', 'github'] : ['github', 'api'];
   const html = read('site/page.html')
     .replace(new RegExp(`<!--${off}-->[^]*?<!--/${off}-->\\n?`, 'g'), '').replace(new RegExp(`<!--/?${on}-->`, 'g'), '')
-    .replace(/\{\{(\w+)\}\}/g, (_, k) => ({ ...open, market, name_en, title: big(g.name), title_en: big(name_en)?.replace(/"/g, '&quot;'), lang: KO ? ' ' : ' data-lang="en"', desc: KO ? 'Claude Code, Codex, Kiro를 쓴 기록으로 내 고양이를 뽑아보세요.' : 'Find the cat that codes just like you, from your Claude Code, Codex and Kiro history.', og_title: KO ? g.name : name_en, og_image: g.url + (KO ? 'og.png' : 'og-en.png'), og_url: g.url + (KO ? '' : 'en/') })[k] || '갤러리 관리자')
-    .replace('<!--CSP-->', `<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';font-src data:;img-src data:;connect-src ${g.api || "'none'"};form-action 'none';base-uri 'none'">`)
+    .replace(/\{\{(\w+)\}\}/g, (_, k) => ({ ...open, market, dir: g.repo?.split('/')[1], name_en, title: big(g.name), title_en: big(name_en)?.replace(/"/g, '&quot;'), lang: KO ? ' ' : ' data-lang="en"', desc: KO ? 'Claude Code, Codex, Kiro를 쓴 기록으로 내 고양이를 뽑아보세요.' : 'Find the cat that codes just like you, from your Claude Code, Codex and Kiro history.', og_title: KO ? g.name : name_en, og_image: g.url + (KO ? 'og.png' : 'og-en.png'), og_url: g.url + (KO ? '' : 'en/') })[k] || '갤러리 관리자')
+    .replace('<!--CSP-->', `<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';font-src data:;img-src data:;connect-src ${g.api || g.free || "'none'"};form-action 'none';base-uri 'none'">`)
     .replace('"gal">null<', () => `"gal">${json(open)}<`).replace('"cards">null<', () => `"cards">${json(list)}<`).replace('"en">null<', () => `"en">${json(en())}<`)
     .replace('/*FONT*/', () => cut('/* Black Han Sans', '\n:root{')).replace('/*SHARED*/', () => cut('const $=', '// 여기까지 갤러리 페이지와 같이 쓴다'));
   if (key && html.includes(key)) throw new Error('올리기 키가 갤러리 페이지에 들어가면 안 된다');

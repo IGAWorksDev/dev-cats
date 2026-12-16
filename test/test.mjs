@@ -17,6 +17,7 @@ test('한 사람에 새 카드 한 장만 남고, 이상한 값은 걸러진다'
   assert.deepEqual(r.cards.map(c => [c.name, c.card.g]), [['e', 13], ['a', 3]]);
   assert.deepEqual(r.cards[0].card, card);
   assert.deepEqual([r.old, r.broken], [[1], [5, 4, 3]]);
+  const now = { ...card, v: { best: 40, busy: 14, per: 72, cpc: 19 } }; assert.deepEqual(sort([issue(1, 'a', form(now))]).cards[0].card, now); // 커밋한 날 평균
 });
 
 test('커스텀 그림은 그 GitHub 아이디의 카드에만 붙는다', () => {
@@ -39,7 +40,7 @@ test('잠긴 커스텀은 열쇠가 맞고 처음 올린 사람일 때만 붙는
 
 test('갤러리 방식에 맞는 페이지가 나오고 올리기 키는 들어가지 않는다', () => {
   const a = render(gallery(), 'dev-cats', { cards: [], arts: [] }), b = render({ repo: 'o/r', url: 'https://x/', api: 'https://api.x/', key: 'SECRET' }, 'm');
-  assert.match(a, /connect-src 'none'/); assert.match(b, /connect-src https:\/\/api\.x\/;/);
+  assert.match(a, gallery().free ? /connect-src https:\/\/[\w.-]+\/;/ : /connect-src 'none'/); assert.ok(a.includes('/plugins/year-in-review/skills/')); assert.match(b, /connect-src https:\/\/api\.x\/;/);
   assert.ok(!b.includes('SECRET')); for (const h of [a, b]) assert.ok(!/\{\{|<!--\/?(api|github)-->|\/\*(SHARED|FONT)\*\//.test(h));
 });
 
@@ -80,9 +81,11 @@ test('되살린 메시지는 평균에서 빠지고, 주말에 쉬어도 연속�
   const t = readFileSync(join(import.meta.dirname, '../plugins/year-in-review/skills/year-in-review/scripts/template.html'), 'utf8');
   const stats = new Function('document', 'getSelection', t.slice(t.indexOf('const $='), t.indexOf('// 여기까지 갤러리 페이지와 같이 쓴다')) + ';return stats')({ documentElement: { dataset: { lang: 'ko' } }, getElementById: () => ({ textContent: '{}' }) });
   // 2026-03-02 는 월요일. 두 주를 평일만 쓰고, 그다음 주는 화요일에 다시 쓴다
-  const on = l => stats({ year: 2026, days: Object.fromEntries(l.map(x => [`2026-03-${String(x).padStart(2, '0')}`, 20])), commits: {}, seen: [], prompts: 200, out: 1000, cache: 0, sessions: 2, busy: 1, top: 200, hours: Array(24).fill(0), dow: Array(7).fill(0), by: { claude: 200 }, models: [['Opus 4.5', 1000]], tools: [['명령 실행', 500]], old: 100, clock: 500, away: 100, check: 200, doc: 0 });
+  const on = (l, commits = {}) => stats({ year: 2026, days: Object.fromEntries(l.map(x => [`2026-03-${String(x).padStart(2, '0')}`, 20])), commits, seen: [], prompts: 200, out: 1000, cache: 0, sessions: 2, busy: 1, top: 200, hours: Array(24).fill(0), dow: Array(7).fill(0), by: { claude: 200 }, models: [['Opus 4.5', 1000]], tools: [['명령 실행', 500]], old: 100, clock: 500, away: 100, check: 200, doc: 0 });
   const s = on([2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 17]);
   assert.deepEqual([s.best, s.run, s.tpm, s.opm, s.away, s.chk, s.doc], [5, 10, 5, 10, .2, .4, 0]);
+  // 커밋 평균은 커밋한 날로만 나누고, 커밋한 날이 열흘이 안 되면 세지 않는다
+  const com = n => on([2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 17, 18, 19], Object.fromEntries(Array.from({ length: n }, (_, i) => [`2026-04-${i + 10}`, 12]))).cpc; assert.deepEqual([com(10), com(9)], [12, 0]);
   assert.equal(on([2, 3, 4, 5, 6, 7, 8, 9]).run, 8); // 주말에 쓰면 그날도 센다
 });
 

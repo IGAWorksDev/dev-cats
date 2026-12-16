@@ -28,25 +28,31 @@ codex plugin marketplace add IGAWorksDev/dev-cats
 codex plugin add year-in-review@dev-cats
 ```
 
-Start a new session and say "show me my year in review". The page opens in your browser. It also works without the plugin, which is the way to go if you only use Kiro.
+Start a new session and say "show me my year in review". The page opens in your browser.
+
+For Kiro, skip the plugin and enter two lines in a terminal. The page opens right away. This also works for Claude Code and Codex if you would rather not install anything.
 
 ```
 git clone https://github.com/IGAWorksDev/dev-cats
 node dev-cats/plugins/year-in-review/skills/year-in-review/scripts/year-in-review.js
 ```
 
+Whichever one you run it from, your Claude Code, Codex and Kiro CLI history is counted together.
+
 ## What it reads and what leaves your computer
 
 - **Reads**: the history in `~/.claude`, `~/.codex`, `~/.kiro` and the Kiro CLI data folder, plus git commit dates in the folders you worked in. It only reads and never changes anything.
 - **Creates**: one HTML file in your Downloads folder. It holds daily counts, models and kinds of tools. Conversations, commit messages and project names are left out.
-- **Sends**: nothing. The page cannot connect to the internet. Only when you post to the gallery does it open a GitHub page with your card values filled in. If you enter a hidden code, it downloads locked art from the gallery and opens it on your computer. The code itself is never sent.
+- **Sends**: nothing. The page cannot connect to the internet. Only when you post to the gallery do your card values leave. If you enter a hidden code, it downloads locked art from the gallery and opens it on your computer. The code itself is never sent.
 - **Shareable link**: **Copy link to this page** puts the numbers after the `#` in the address. The other person's browser draws the page from them, and nothing is sent to or stored on a server. That also means a link you have sent cannot be taken back.
 
 ## Posting to the gallery and removing your card
 
 Press **Post to gallery** on your page and a GitHub issue opens with the values filled in. Press the green button at the bottom and your card shows up a few minutes later, under your GitHub username. One card per person.
 
-Close the issue to remove your card. The closed issue itself stays on GitHub.
+No GitHub account? Press **Post without GitHub**. You get an automatic name like "Stray Cat 27" and the card shows up right away. Only the card values are sent, and to stop spam your IP address is scrambled and kept for one day. Remove the card from your page in the same browser. If that does not work, tell us the card number in an [issue](https://github.com/IGAWorksDev/dev-cats/issues).
+
+If you posted with GitHub, close the issue to remove your card. The closed issue itself stays on GitHub.
 
 If someone gave you a **hidden code**, enter it on your page to unlock your custom art. Only the one you pick and post is made public, and the rest stay locked. Art can be used only by the first person who posts it. The values left in a closed issue can still open that art, so post only what you are happy to share.
 
