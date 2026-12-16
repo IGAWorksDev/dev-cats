@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "dev-cats",
-  "description": "토큰 먹는 고양이. 클로드코드와 Codex를 쓴 기록으로 내 고양이를 뽑는 연말 결산",
+  "description": "개발자 고양이. 클로드코드와 Codex를 쓴 기록으로 내 고양이를 뽑는 연말 결산",
   "owner": {
     "name": "IGAWorks"
   },
