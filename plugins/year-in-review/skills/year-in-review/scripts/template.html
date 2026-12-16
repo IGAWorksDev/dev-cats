@@ -27,7 +27,7 @@ button.ghost{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentCol
 .btn{font-size:16px;font-weight:700;line-height:1.2;min-height:48px;padding:13px 20px;border-radius:8px;background:var(--dark);color:#fff;display:inline-flex;align-items:center;text-decoration:none}.btn.ghost{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
 button:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
 #top{position:relative}#lng{position:absolute;right:max(5vw,16px);top:10px;min-height:44px;padding:10px 4px;background:none;color:inherit;text-decoration:underline;text-underline-offset:4px}
-#rl{color:inherit;font-weight:700}#rem{font-size:15px;margin-top:12px;max-width:38em}#rem:empty{display:none}
+#rl{color:inherit;font-weight:700}#rem{font-size:15px;margin-top:12px;max-width:38em}#rem:empty{display:none}#grn{font-size:15px;color:var(--sub);margin-top:22px;max-width:60em}#grn span{display:block;margin-top:4px}
 .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;align-items:center}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 28px}
 .nums .big{font-size:clamp(34px,5vw,60px);white-space:nowrap}.nums span{display:block;font-size:16px;margin-top:4px}.nums small{display:block;font-size:15px;color:#c9e3e2}
@@ -71,7 +71,7 @@ table{border-collapse:collapse;font-size:15px}th{font-size:15px;font-weight:700;
 <form id="uf" class="pan" hidden><p id="who"></p><label class="nc">닉네임<input id="nick" maxlength="10" autocomplete="nickname" required></label><p id="gh" hidden>누르면 값이 채워진 GitHub 화면이 새 창으로 열려요. 맨 아래 초록 버튼까지 눌러야 올라가고, 몇 분 뒤에 갤러리에 나와요.</p><button id="go">올리기</button><p class="fine" id="fine"></p><div id="an" style="border-top:1px solid #1c121033;margin-top:16px;padding-top:16px" hidden><p>GitHub 계정이 없어도 돼요. 이름은 "길고양이 27"처럼 자동으로 붙고, 누르면 바로 갤러리에 나와요.<span id="an2" hidden> 커스텀은 GitHub으로만 올릴 수 있어서 원래 카드가 올라가요.</span></p><button type="button" id="free" class="ghost" style="margin:12px 0">GitHub 없이 올리기</button><p class="fine">카드에 보이는 내용과 고양이를 정하는 데 쓴 숫자만 올라가고 누구나 볼 수 있어요. 다시 올리면 새 카드로 바뀌고, 내리기는 지금 이 브라우저에서만 할 수 있어요. 도배를 막으려고 접속 주소를 알아볼 수 없게 바꿔서 하루만 보관해요.</p></div></form>
 <p id="st2" role="status"></p><p id="aft" hidden><a id="wall" target="_blank" rel="noopener noreferrer">갤러리 보기</a><button id="down" class="txt">내 카드 내리기</button><button id="undo" class="txt" hidden>GitHub 없이 올린 카드 내리기</button></p></div><div id="card"></div></div></section>
 <section class="band te"><div class="nums" id="nums"></div></section>
-<section class="band" style="padding-bottom:0"><div><h2 id="grh"></h2><p class="sub" id="grs"></p><div class="two" style="margin-top:22px"><div id="grb"></div><div class="lad" id="lad"></div></div></div></section>
+<section class="band" style="padding-bottom:0"><div><h2 id="grh"></h2><p class="sub" id="grs"></p><div class="two" style="margin-top:22px"><div id="grb"></div><div class="lad" id="lad"></div></div><p id="grn"></p></div></section>
 <section class="band"><div><h2 id="calh"></h2><p class="sub" id="cals"></p><div class="scroll"><div class="cal" id="cal"></div></div>
 <div class="key">적음<i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>많음<span id="kg" style="display:inline-flex;align-items:center;gap:5px;margin-left:14px"><i class="g"></i>대화 기록이 없는 날</span></div>
 <details><summary>월별 숫자 보기</summary><table id="mon"></table></details></div></section>
@@ -801,6 +801,8 @@ function show(d){
  $('nums').innerHTML=[[T`${s.act}일`,T`${ap}를 쓴 날`,cl?T('지워진 대화의 흔적까지 포함'):T('대화 기록과 커밋 날짜 기준')],[T`${s.best}일`,T('최장 연속 사용'),s.best>1?md(s.start)+' ~ '+md(s.end):md(s.end)],s.com?[T`${N(s.com)}개`,T`${ai}와 함께 만든 커밋`,KO?s.cd+'일 동안':T`${s.cd}일 동안 커밋`]:top,[T`${N(s.n)}개`,cl?T('남아 있는 메시지'):T('보낸 메시지'),many?us.map((u,i)=>T`${nn[i]} ${N(by[u])}개`).join(', '):s.com?T`하루 최고 ${N(s.max)}개, ${md(s.maxd)}`:talk],d.out?[B(d.out),cl?T('남은 대화의 출력 토큰'):T('출력 토큰'),T`캐시로 다시 읽은 토큰 ${B(d.cache)}`]:[N(d.sessions),T('나눈 대화'),T`대화 하나에 메시지 ${N(s.per)}개`],[T`${N(tc)}번`,cl?T('남은 대화의 도구 실행'):T('도구 실행'),T`메시지 하나에 평균 ${(tc&&s.tpm).toFixed(1)}번`]].map(x=>`<div><div class="big">${x[0]}</div><span>${x[1]}</span><small>${x[2]}</small></div>`).join('');
  // 등급
  const g=s.gr,need=(g.i+1)*6.25-g.pt;$('grh').textContent=guest?T`등급은 ${g.name}`:T`내 등급은 ${g.name}`;$('grs').textContent=T`100점에 ${g.pt.toFixed(1)}점이에요.`+' '+(g.i>14?T('더 올라갈 곳이 없어요.'):T`${need<.1?T('0.1점 이내로'):T`${need.toFixed(1)}점만`} 더 모으면 ${gn(g.i+1)+(KO?/3$/.test(gn(g.i+1))?'으로':'로':'')} 올라가요.`);
+ $('grn').innerHTML=[guest?T('등급은 보낸 분 PC에 남아 있는 기록으로만 매겨요. 지워진 기록이 많으면 실제보다 낮게 나올 수 있어요.'):T('등급은 이 PC에 남아 있는 기록으로만 매겨요. 지워진 기록이 많으면 실제보다 낮게 나올 수 있어요.'),
+  cl&&!guest&&T('Claude Code에 "기록 보관 기간(cleanupPeriodDays)을 400일로 늘려줘"라고 해두면 내년에는 1년 치를 볼 수 있어요.')].filter(Boolean).map(x=>`<span>* ${x}</span>`).join('');
  $('grb').innerHTML=SC.map((x,i)=>`<div class="br" data-t="${T`${x[0]} ${x[3](x[2](s))}, ${x[1]}점 만점에 ${g.ps[i].toFixed(1)}점`}"><span>${x[0]}<br><span style="color:var(--sub);font-size:15px">${x[3](x[2](s))}</span></span><i style="width:${g.ps[i]/x[1]*100}%"></i><em>${T`${g.ps[i].toFixed(1)} / ${x[1]}점`}</em></div>`).join('');
  $('lad').innerHTML=GR.map((x,k)=>`<div>${gem(x)}<b>${x[0]}</b>${(k>4?[15]:[0,1,2].map(j=>k*3+j)).map(i=>`<span${i===g.i?' class="me" aria-current="true"':''}>${i>14?T('최고'):3-i%3}</span>`).join('')}</div>`).join('');
  // 달력
@@ -824,7 +826,6 @@ function show(d){
   T('명령으로 파일을 읽거나 찾은 것은 파일 읽기·검색으로 세요. 명령의 첫 단어를 보고 나눠요.'),
   d.old&&T('지워진 대화에서 되살린 메시지는 도구와 토큰 기록이 없어서, 메시지당 평균을 낼 때 뺐어요.'),
   T('커밋은 "Co-Authored-By"에 AI 이름이 적힌 것만 세요.'),
-  cl&&T('Claude Code에 "기록 보관 기간(cleanupPeriodDays)을 400일로 늘려줘"라고 해두면 내년에는 1년 치를 볼 수 있어요.'),
   T('다른 PC, 클라우드에서 돌린 작업, claude.ai나 ChatGPT 같은 웹 대화는 빠져 있어요.'),
   (cl||cx)&&T('슬래시 명령, 자동 알림, 스크립트로 돌린 실행은 메시지에서 뺐어요.'),T('같은 응답이 여러 파일에 있으면 한 번만 세요. 토큰은 기록 파일 기준이라 청구 금액과 다를 수 있어요.'),T('등급 기준은 재미로 정했어요. 쓴 날이 40점이고 평일 연속, 하루 평균 메시지, 메시지당 도구 실행이 20점씩이에요. 평일 연속은 주말에 쉬어도 이어진 걸로 보고, 쓴 날만 세요. 일을 잘했는지와는 상관없어요.')].filter(Boolean).map(x=>`<li>${x}</li>`).join('');
  cats(s)}

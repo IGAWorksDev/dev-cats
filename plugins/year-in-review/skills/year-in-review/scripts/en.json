@@ -274,6 +274,8 @@
 "쓴 날과 연속 기록은 지워진 대화까지 되살렸어요. 터미널 입력 기록, Claude Code 사용 통계, AI와 함께 만든 내 커밋의 날짜를 같이 봐요. 커밋도 흔적도 없는 날은 빠져 있을 수 있어요.": "Days used and streaks also recover deleted conversations, using terminal input history, Claude Code usage stats and the dates of your commits made with AI. Days with no commit and no trace may be missing.",
 "쓴 날과 연속 기록은 대화 기록 밖의 흔적도 같이 봐요. AI와 함께 만든 내 커밋의 날짜예요. 커밋도 흔적도 없는 날은 빠져 있을 수 있어요.": "Days used and streaks also use the dates of your commits made with AI. Days with no commit and no trace may be missing.",
 "커밋은 \"Co-Authored-By\"에 AI 이름이 적힌 것만 세요.": "Only commits with an AI named in \"Co-Authored-By\" are counted.",
+"등급은 이 PC에 남아 있는 기록으로만 매겨요. 지워진 기록이 많으면 실제보다 낮게 나올 수 있어요.": "Your rank is based only on the history left on this computer. If a lot was deleted, it may come out lower than it should.",
+"등급은 보낸 분 PC에 남아 있는 기록으로만 매겨요. 지워진 기록이 많으면 실제보다 낮게 나올 수 있어요.": "This rank is based only on the history left on the sender's computer. If a lot was deleted, it may come out lower than it should.",
 "Claude Code에 \"기록 보관 기간(cleanupPeriodDays)을 400일로 늘려줘\"라고 해두면 내년에는 1년 치를 볼 수 있어요.": "Ask Claude Code to \"set cleanupPeriodDays to 400\" and next year you will get the full year.",
 "다른 PC, 클라우드에서 돌린 작업, claude.ai나 ChatGPT 같은 웹 대화는 빠져 있어요.": "Other computers, cloud tasks, and web chats such as claude.ai or ChatGPT are not included.",
 "슬래시 명령, 자동 알림, 스크립트로 돌린 실행은 메시지에서 뺐어요.": "Slash commands, automatic notices and runs started by a script are not counted as messages.",
