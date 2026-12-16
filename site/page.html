@@ -27,6 +27,10 @@ button[aria-pressed=true]{background:var(--dark);color:#fff;box-shadow:none}.go{
 .t{display:block;width:100%;min-height:0;padding:0;font-weight:400;background:none;border-radius:5.5%/3.67%;box-shadow:none;transition:transform .15s}.t>svg{display:block;width:100%}.t:hover{transform:translateY(-4px)}
 .add{display:grid;place-content:center;justify-items:center;gap:10px;aspect-ratio:2/3;text-align:center;text-decoration:none;color:inherit;border:3px dashed color-mix(in srgb,currentColor 38%,transparent)}.add canvas{width:150px;border-radius:10px;image-rendering:pixelated;margin-bottom:8px}.add b{font-size:20px}.add span{font-size:16px;text-decoration:underline;text-underline-offset:4px}
 #book{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:26px 18px;align-items:start;margin-top:26px}#book button{display:block;min-height:0;padding:0;box-shadow:none;border-radius:10px;text-align:left;font-weight:400}#book canvas{display:block;width:100%;border-radius:10px;image-rendering:pixelated;transition:transform .15s}#book button:hover canvas{transform:translateY(-3px)}#book b{display:block;font-size:17px;margin-top:10px}#book span{display:block;font-size:15px;line-height:1.45;color:var(--sub);margin-top:3px}
+#rule h3{font-size:22px;line-height:1.3;margin:40px 0 8px}#rule h3+p{max-width:46em}#rule h4,#rule caption{font-size:17px;font-weight:700;line-height:1.4;text-align:left;margin:0;padding:0 0 8px}.rw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(24px,4vw,56px);margin-top:22px;align-items:start}
+#rule table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.45}#rule th,#rule td{padding:10px 8px;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);text-align:right;vertical-align:top;white-space:nowrap}#rule th{font-size:15px;color:var(--sub);vertical-align:bottom}#rule th:first-child,#rule td:first-child{text-align:left;padding-left:0;white-space:normal}#rule td span{display:block;font-size:15px;color:var(--sub)}
+#rg,#rc{list-style:none;margin:0;padding:0}#rg li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}#rg svg{flex:none;width:34px;height:26px;padding:4px 6px;border-radius:6px;box-sizing:content-box}#rg b{flex:1}#rc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:0 clamp(24px,4vw,56px);margin-top:14px}#rc li{padding:10px 0;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}#rc span{display:block;font-size:15px;color:var(--sub)}
+@media(max-width:820px){.rw{grid-template-columns:minmax(0,1fr)}#rt{gap:0}#rt>:nth-child(2) thead{display:none}}
 .t.k{animation:k 3s linear infinite}
 @keyframes k{0%,to{box-shadow:0 0 0 4px #ffd54a}25%{box-shadow:0 0 0 4px #ff9ec4}50%{box-shadow:0 0 0 4px #b9b4ff}75%{box-shadow:0 0 0 4px #8ff0d6}}
 @media(prefers-reduced-motion:reduce){.t.k{animation:none;box-shadow:0 0 0 4px #ffd54a}}
@@ -53,7 +57,14 @@ code{font:inherit;font-weight:700}
 <header><div class="hero"><div><h1>{{title}}</h1><!--github--><p>Claude Code와 Codex에 남은 올해 기록을 읽고, 내 습관을 꼭 닮은 고양이를 뽑아줘요.</p><!--/github--><!--api--><p>Claude Code와 Codex를 쓰다 보니 나온 고양이들이에요.</p><!--/api-->
 <div class="cta"><a class="btn go" href="#how">내 고양이 뽑기</a><button id="mk0">설치 없이 만들어 보기</button></div></div><div id="show"></div></div></header>
 <main><section><div class="hd"><h2 id="cnt">모인 고양이</h2><select id="flt" aria-label="고양이 골라 보기" hidden></select></div><p id="msg" role="status"></p><div id="grid"></div><p id="mr" hidden><button>더 보기</button></p></section>
-<section id="cats"><h2>고양이는 서른여섯 종류</h2><p class="lead">가장 튀는 습관이 내 고양이가 돼요. 마음에 드는 고양이를 누르면 털을 골라 움직이는 그림이나 슬랙 이모지로 받을 수 있어요.</p><div id="book"></div></section></main>
+<section id="cats"><h2>고양이는 서른여섯 종류</h2><p class="lead">가장 튀는 습관이 내 고양이가 돼요. 마음에 드는 고양이를 누르면 털을 골라 움직이는 그림이나 슬랙 이모지로 받을 수 있어요.</p><div id="book"></div></section>
+<section id="rule"><h2>등급과 고양이를 정하는 기준</h2><p class="lead">결산을 돌리면 내 기록을 이 기준으로 계산해요. 재미로 정한 거라 일을 잘했는지와는 상관없어요.</p>
+<h3>등급</h3><p>네 가지 점수를 더해 100점 만점이에요. 6.25점마다 한 칸씩 올라서 브론즈 3부터 챌린저까지 16칸이에요. 메시지가 100개보다 적으면 그만큼 점수가 줄어요.</p>
+<div class="rw"><div class="tw"><table><caption>점수를 매기는 네 가지</caption><thead><tr><th>항목<th>배점<th>0점<th>만점</thead><tbody id="rs"></tbody></table></div><div><h4>등급이 시작되는 점수</h4><ul id="rg"></ul></div></div>
+<h3>고양이</h3><p>습관 23가지에 점수를 매겨서 가장 높은 쪽이 내 고양이가 돼요. 아래 표의 시작 값이면 0점, 튀는 값이면 1점이고 더 튀면 1.6점까지 올라가요. %는 전체 메시지나 도구 실행에서 차지하는 비율이에요. 털은 그다음으로 점수가 높은 습관을 따라가요. 메시지가 50개보다 적으면 습관을 보지 않고 새싹 고양이가 돼요.</p>
+<div class="rw" id="rt"></div>
+<h3>콤보 고양이</h3><p>가장 높은 습관의 짝이 되는 습관도 0.5점 이상이면 둘을 합친 고양이가 나와요. 짝이 여럿이면 점수가 더 높은 쪽과 합쳐요.</p>
+<ul id="rc"></ul></section></main>
 <footer id="how"><div class="in"><h2>내 고양이 뽑기</h2>
 <ol class="how"><li><b>설치하기</b> <span>처음 한 번만 하면 돼요. 쓰는 쪽에 한 줄씩 넣어주세요.</span>
 <div class="two"><div><h3>Claude Code 대화창에</h3><p class="cmd"><code>/plugin marketplace add {{repo}}</code><button>복사</button></p><p class="cmd"><code>/plugin install year-in-review@{{market}}</code><button>복사</button></p></div>
@@ -121,7 +132,7 @@ $('mk').onclick=async e=>{if(e.target===$('mk'))return $('mk').close();const b=e
  if(o==='any'){const p=(l,x)=>{l=l.filter(k=>k!==x);return l[Math.floor(Math.random()*l.length)]};return mset(p([...Object.keys(TY),...Object.keys(CB)],t),p(Object.keys(COAT),c))}
  mk.busy=1;const nm=`cat-${t}-${c}`;try{
   if(o==='png'){const g=ctx(1120,828);shot(g,t,c,0,40);msave(await new Promise((k,n)=>g.canvas.toBlob(x=>x?k(x):n())),nm+'.png');ms('저장했어요.')}
-  else{const em=o==='emo',[w,h,s]=em?[128,128,6.2]:[560,414,20],g=ctx(w,h);
+  else{const em=o==='emo',[w,h,s]=em?[128,128,EM]:[560,414,20],g=ctx(w,h);
    msave(await gif(w,h,async f=>{await new Promise(k=>setTimeout(k));shot(g,t,c,f,s,em);return g.getImageData(0,0,w,h).data},p=>ms(`만들고 있어요. ${p}%`)),nm+(em?'-emoji':'')+'.gif');
    ms(em?'저장했어요. 슬랙 이모지 창에서 이모지 추가를 눌러 올리면 돼요.':'저장했어요. 슬랙 대화창에 끌어다 놓으면 움직여요.')}}catch{ms('만들지 못했어요. 다시 눌러주세요.')}mk.busy=0};
 // 첫 화면의 움직이는 고양이와 서른여섯 종류. 어두운 장면에는 까만 털을 쓰지 않는다
@@ -129,6 +140,13 @@ const ALL=[...Object.keys(TY),...Object.keys(CB)],furs=Object.keys(COAT),tile=(i
  dot=(b,s,k)=>shot(b.querySelector('canvas').getContext('2d'),b.dataset.t,b.dataset.c,k,s);
 tile('show',[['rocket','white'],['farm','tabby'],['hacker','cheese'],['diver','tux'],['master','calico'],['doctor','siam']],280,207,()=>'').forEach((b,i)=>{b.go=()=>dot(b,10,(f+i*4)%NF);b.go();ob.observe(b);keep.push(b)});
 slow(tile('book',ALL.map((t,i)=>{const c=furs[i*3%8];return[t,DIM.includes(t)&&COAT[c].dark?'cheese':c]}),224,166,t=>`<b>${info(t)[0]}</b><span>${info(t)[1]}</span>`),b=>{dot(b,8,0);b.onpointerenter=b.onfocus=()=>{b.go=()=>dot(b,8,f);on.add(b)};b.onpointerleave=b.onblur=()=>on.delete(b)});
+// 등급과 고양이 기준. 숫자는 계산에 쓰는 값(SC, TY, CB)에서 그대로 가져온다
+const c=n=>v=>N(v)+n,RULE={streak:['가장 길게 이어서 쓴 날',c('일')],night:['밤 10시~새벽 4시에 보낸 메시지',P],early:['새벽 5시~아침 9시에 보낸 메시지',P],lunch:['낮 12시~1시에 보낸 메시지',P],off:['오후 5~7시에 보낸 메시지',P],weekend:['주말에 보낸 메시지',P],multi:['메시지를 20개 이상 보낸 프로젝트 수',c('개')],focus:['한 프로젝트에 몰린 메시지',P],burst:['하루 평균과 비교한 최고 기록',c('배')],chat:['쓴 날 하루 평균 메시지',c('개')],research:['도구 실행 중 파일 읽기와 웹 조사',P],terminal:['도구 실행 중 명령 실행',P],craft:['도구 실행 중 파일 쓰기와 수정',P],link:['도구 실행 중 외부 서비스 연결',P],lead:['메시지 100개에 에이전트를 부른 횟수',v=>N(v*100)+'번'],surf:['도구 실행 중 웹 조사',P],marathon:['대화 하나의 평균 메시지',c('개')],commit:['하루 평균 커밋',c('개')],monday:['월요일에 보낸 메시지',P],writer:['메시지 하나에 받은 글(토큰)',N],gap:['가장 길게 쉰 날',c('일')],duo:['Claude Code와 Codex 중 덜 쓴 쪽의 메시지',P],mix:['가장 많이 쓴 모델 말고 다른 모델이 쓴 글',P]};
+{const nm=t=>info(t)[0].replace(' 고양이',''),K=Object.keys(RULE),h=Math.ceil(K.length/2),row=t=>`<tr><td><b>${nm(t)}</b><span>${RULE[t][0]}</span><td>${RULE[t][1](TY[t][2].a)}<td>${RULE[t][1](TY[t][2].b)}`;
+ $('rs').innerHTML=SC.map(([n,m,,u,a,b])=>`<tr><td><b>${n}</b><td>${m}점<td>${a?N(a)+u(a).replace(/[\d.,]+/,'')+(a>1?' 이하':''):'0일'}<td>${N(b)+u(b).replace(/[\d.,]+/,'')} 이상`).join('');
+ $('rg').innerHTML=GR.map((g,i)=>`<li>${gem(g,`style="background:${g[2]}"`)}<b>${g[0]}</b><span>${+(i*18.75).toFixed(2)}점부터</span>`).join('');
+ $('rt').innerHTML=[K.slice(0,h),K.slice(h)].map(l=>`<table><thead><tr><th>고양이와 습관<th>시작 값<th>튀는 값</thead><tbody>${l.map(row).join('')}</tbody></table>`).join('');
+ $('rc').innerHTML=Object.keys(CB).map(k=>`<li><b>${nm(k)}</b><span>${CB[k][0].map(nm).join(' + ')}</span>`).join('')}
 setInterval(()=>{if(calm.matches||document.hidden)return;f=(f+1)%NF;if($('mk').open)mview();else if(big)move($('big'),big.s,f);else on.forEach(v=>v.go())},100);
 open().catch(x=>{say(x.message+' ');const b=document.createElement('button');b.textContent='다시 불러오기';b.onclick=()=>location.reload();$('msg').append(b)});
 }</script></body></html>

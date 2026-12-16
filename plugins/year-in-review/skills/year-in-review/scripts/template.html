@@ -81,7 +81,7 @@ table{border-collapse:collapse;font-size:15px}th{font-size:15px;font-weight:700;
 <div style="grid-column:1/-1"><h2>이렇게 셌어요</h2><ul class="note" id="how"></ul></div></div></section>
 </main>
 
-<section class="band or"><div><h2>고양이는 모두 서른여섯 종류</h2><p class="lead">사용 습관 중에 가장 많이 튀는 쪽이 내 고양이가 돼요. 기준은 재미로 정했어요.</p><div class="cats" id="cats"></div>
+<section class="band or"><div><h2>고양이는 모두 서른여섯 종류</h2><p class="lead">사용 습관 중에 가장 많이 튀는 쪽이 내 고양이가 돼요. 기준은 재미로 정했어요. <a id="rl" target="_blank" rel="noopener noreferrer" hidden>등급과 고양이 기준 보기</a></p><div class="cats" id="cats"></div>
 <h2 class="nx">두 가지가 다 튀면 콤보</h2><p class="lead">가장 튀는 습관에 짝이 되는 습관까지 튀면 둘을 합친 고양이가 나와요.</p><div class="cats" id="combo"></div>
 <h2 class="nx">털은 여덟 가지</h2><p class="lead">종류가 같아도 그다음으로 튀는 습관에 따라 털이 달라져요.</p><div class="cats" id="furs"></div></div></section>
 <footer class="band te"><div><p class="note">재미로 만든 페이지예요. Anthropic이나 OpenAI가 만든 공식 기능이 아니에요.</p></div></footer>
@@ -532,42 +532,44 @@ const px=(x,y,w,h,c,o)=>`<rect x="${x}" y="${y}" width="${w+.03}" height="${h+.0
 // 커스텀 그림. 서버에서 온 값이라 숫자와 색만 골라 쓴다
 const hex=c=>/^#([0-9a-f]{3}){1,2}$/i.test(c)?c:'#000',
  unpack=o=>{const q=o.r.map(z=>[...z.slice(0,4).map(Number),hex(o.c[z[4]]),...(z.length>5?[+z[5]]:[])]),k=o.s||{};
-  return{id:String(o.id),who:String(o.who),label:String(o.label),b:o.b.map(Number),f:o.f.map(F=>F.map(L=>L.map(i=>q[i]))),s:{ns:!!k.ns,fx:k.fx==null?null:+k.fx,bg:k.bg&&k.bg.map(hex),g:k.g&&k.g.map(hex),fr:k.fr&&k.fr.map(hex)}}};
+  return{id:String(o.id),who:String(o.who),label:String(o.label),b:o.b.map(Number),f:o.f.map(F=>F.map(L=>L.map(i=>q[i]))),s:{ns:!!k.ns,fx:k.fx==null?null:+k.fx,bg:k.bg&&k.bg.map(hex),g:k.g&&k.g.map(hex),fr:k.fr&&k.fr.map(hex),em:k.em&&k.em.map(Number)}}};
 
 // 등급: 네 가지를 더해 100점. 6.25점마다 한 칸씩 올라 모두 16칸
 const GR=[['브론즈','#e8a06a','#57331f','#2a1710'],['실버','#d7e1e6','#465a64','#1d292f'],['골드',Yl,'#14666b','#0a3438'],['플래티넘','#8cf0d2','#1c6b52','#0b2f2b'],['다이아','#a5d4ff','#2a479e','#111c4b'],['챌린저','#ffb3e8','#6a2f9c','#260f42']],
- SC=[['쓴 날',40,s=>s.act/200,s=>N(s.act)+'일'],['최장 연속',20,s=>Math.log(s.best)/Math.log(45),s=>N(s.best)+'일'],['하루 평균 메시지',20,s=>Math.log(s.avg/4)/Math.log(15),s=>N(s.avg)+'개'],['메시지당 도구 실행',20,s=>Math.log(s.tt/s.n)/Math.log(25),s=>(s.tt/s.n).toFixed(1)+'번']],
+ // 이름, 배점, 값, 적는 법, 0점과 만점이 되는 값
+ SC=[['쓴 날',40,s=>s.act,v=>N(v)+'일',0,200],['최장 연속',20,s=>s.best,v=>N(v)+'일',1,45],['하루 평균 메시지',20,s=>s.avg,v=>N(v)+'개',4,60],['메시지당 도구 실행',20,s=>s.tt/s.n,v=>v.toFixed(1)+'번',1,25]],
+ pts=([,m,v,,a,b],s)=>Math.max(0,Math.min(1,a?Math.log(v(s)/a)/Math.log(b/a):v(s)/b))*m,
  gn=i=>i>14?'챌린저':GR[Math.floor(i/3)][0]+' '+(3-i%3),
- grade=s=>{const k=Math.min(1,s.n/100),ps=SC.map(x=>Math.max(0,Math.min(1,x[2](s)))*x[1]*k),pt=sum(ps),i=Math.min(15,Math.floor(pt/6.25));return{ps,pt,i,g:GR[Math.floor(i/3)],name:gn(i)}},
+ grade=s=>{const k=Math.min(1,s.n/100),ps=SC.map(x=>pts(x,s)*k),pt=sum(ps),i=Math.min(15,Math.floor(pt/6.25));return{ps,pt,i,g:GR[Math.floor(i/3)],name:gn(i)}},
  GEM=['..LLCCC..','.LLCCCCD.','LLCCCCCDD','.LCCCCDD.','..CCCDD..','...CDD...','....D....'],KING=['C...C...C','CC.CCC.CC','CCCCCCCCC','CLCCLCCLC','CCCCCCCCC','DDDDDDDDD'],
  gem=(g,x='')=>`<svg ${x} viewBox="0 0 9 7" shape-rendering="crispEdges" aria-hidden="true">${(g===GR[5]?KING:GEM).map((r,y)=>[...r].map((c,x)=>c==='.'?'':px(x,y,1,1,g[1])+(c==='C'?'':px(x,y,1,1,c==='L'?'#fff':'#000',c==='L'?.55:.28))).join('')).join('')}</svg>`;
 
 // 점수: 흔한 값이면 0, 눈에 띄게 튀는 값이면 1. 단위가 다른 습관끼리 비교하려고 로그로 맞춘다
-const Z=(v,a,b)=>v>0?Math.min(1.6,Math.log(v/a)/Math.log(b/a)):-9;
+const Z=(k,a,b)=>Object.assign(s=>s[k]>0?Math.min(1.6,Math.log(s[k]/a)/Math.log(b/a)):-9,{k,a,b});
 const TY={ // 이름, 설명, 점수, 카드 문장, 특징 한 줄
- streak:['개근상 고양이','하루도 안 빼고 이어서 써요',s=>Z(s.best,14,40),s=>[`${s.best}일 동안`,'하루도 안 쉬었어요'],s=>`최장 연속 ${s.best}일`],
- night:['밤샘 고양이','밤 10시~새벽 4시에 깨어나요',s=>Z(s.night,.1,.38),s=>[`메시지의 ${P(s.night)}를`,'밤 10시 넘어 보냈어요'],s=>`밤 10시 이후 ${P(s.night)}`],
- early:['새벽 고양이','아침 9시 전에 이미 시작해요',s=>Z(s.early,.05,.24),s=>[`메시지의 ${P(s.early)}를`,'아침 9시 전에 보냈어요'],s=>`아침 9시 전 ${P(s.early)}`],
- lunch:['점심시간 고양이','12시에도 밥 대신 일을 시켜요',s=>Z(s.lunch,.08,.17),s=>[`메시지의 ${P(s.lunch)}를`,'점심시간에 보냈어요'],s=>`점심시간 ${P(s.lunch)}`],
- off:['퇴근 직전 고양이','오후 5~7시에 일을 몰아서 시켜요',s=>Z(s.off,.22,.38),s=>[`메시지의 ${P(s.off)}를`,'퇴근 무렵에 보냈어요'],s=>`오후 5~7시 ${P(s.off)}`],
- weekend:['주말 고양이','토요일과 일요일에도 만나요',s=>Z(s.we,.08,.3),s=>[`메시지의 ${P(s.we)}를`,'주말에 보냈어요'],s=>`주말 ${P(s.we)}`],
- multi:['저글링 고양이','프로젝트를 한꺼번에 여러 개 굴려요',s=>Z(s.busy,8,22),s=>[`프로젝트 ${s.busy}개를`,'한꺼번에 굴렸어요'],s=>`굴린 프로젝트 ${s.busy}개`],
- focus:['한 우물 고양이','프로젝트 하나만 깊게 파요',s=>Z(s.top,.6,.92),s=>[`메시지의 ${P(s.top)}를`,'프로젝트 하나에 쏟았어요'],s=>`한 프로젝트에 ${P(s.top)}`],
- burst:['몰아치기 고양이','평소엔 조용하다 하루에 몰아쳐요',s=>Z(s.burst,6,18),s=>['제일 달린 날엔',`평소의 ${s.burst.toFixed(1)}배를 보냈어요`],s=>s.max?`하루 최고 ${N(s.max)}개`:`평소의 ${s.burst.toFixed(1)}배를 하루에`],
- chat:['수다쟁이 고양이','하루에도 쉴 새 없이 말을 걸어요',s=>Z(s.avg,32,100),s=>['쓰는 날마다 평균',`${N(s.avg)}번 말을 걸었어요`],s=>`하루 평균 ${N(s.avg)}개`],
- research:['탐정 고양이','읽고 찾고 조사하는 일이 많아요',s=>Z(s.res,.3,.55),s=>[`도구 실행의 ${P(s.res)}가`,'읽고 찾는 일이었어요'],s=>`읽기·조사 ${P(s.res)}`],
- terminal:['터미널 고양이','명령 실행으로 다 해결해요',s=>Z(s.cmd,.55,.78),s=>[`도구 실행의 ${P(s.cmd)}가`,'명령 실행이었어요'],s=>`명령 실행 ${P(s.cmd)}`],
- craft:['목수 고양이','파일을 쓰고 고치는 손이 바빠요',s=>Z(s.edit,.16,.36),s=>[`도구 실행의 ${P(s.edit)}가`,'파일을 쓰고 고치는 일이었어요'],s=>`파일 쓰기·수정 ${P(s.edit)}`],
- link:['안테나 고양이','슬랙, 노션 같은 외부 서비스와 이어져요',s=>Z(s.mcp,.05,.24),s=>[`도구 실행의 ${P(s.mcp)}가`,'외부 서비스 연결이었어요'],s=>`외부 서비스 ${P(s.mcp)}`],
- lead:['대장 고양이','에이전트를 불러 일을 나눠 맡겨요',s=>Z(s.ag,.12,.55),s=>[`에이전트에게 ${N(s.agn)}번`,'일을 맡겼어요'],s=>`에이전트 호출 ${N(s.agn)}번`],
- surf:['서핑 고양이','웹 조사를 많이 시켜요',s=>Z(s.web,.07,.22),s=>[`도구 실행의 ${P(s.web)}가`,'웹 조사였어요'],s=>`웹 조사 ${P(s.web)}`],
- marathon:['마라톤 고양이','대화 하나를 길게 이어가요',s=>Z(s.per,40,130),s=>['대화 하나에 평균',`메시지 ${N(s.per)}개를 보냈어요`],s=>`대화 하나에 메시지 ${N(s.per)}개`],
- commit:['커밋 공장 고양이','AI와 만든 커밋이 쏟아져요',s=>Z(s.cpd,8,36),s=>['쓰는 날마다 평균',`커밋 ${s.cpd.toFixed(1)}개를 만들었어요`],s=>`하루 평균 커밋 ${s.cpd.toFixed(1)}개`],
- monday:['월요일 고양이','월요일에 일을 몰아서 시켜요',s=>Z(s.mon,.24,.42),s=>[`메시지의 ${P(s.mon)}를`,'월요일에 보냈어요'],s=>`월요일 ${P(s.mon)}`],
- writer:['소설가 고양이','한마디에 길게 답하게 해요',s=>Z(s.opm,12e3,4e4),s=>['메시지 하나에 평균',`${B(s.opm)} 토큰을 받았어요`],s=>`메시지당 출력 ${B(s.opm)} 토큰`],
- gap:['겨울잠 고양이','한동안 쉬었다가 돌아왔어요',s=>Z(s.gap,21,75),s=>[`${s.gap}일을 푹 쉬고`,'다시 돌아왔어요'],s=>`가장 길게 쉰 ${s.gap}일`],
- duo:['양손잡이 고양이','Claude Code와 Codex를 같이 써요',s=>Z(s.duo,.1,.4),s=>['Claude Code와 Codex를','양손에 쥐고 써요'],s=>`덜 쓴 AI도 메시지 ${P(s.duo)}`],
- mix:['변덕쟁이 고양이','모델을 이것저것 바꿔 써요',s=>Z(s.mix,.45,.75),s=>['한 모델로는 부족해서',`${P(s.mix)}는 다른 모델에 맡겼어요`],s=>`다른 모델이 쓴 글 ${P(s.mix)}`],
+ streak:['개근상 고양이','하루도 안 빼고 이어서 써요',Z('best',14,40),s=>[`${s.best}일 동안`,'하루도 안 쉬었어요'],s=>`최장 연속 ${s.best}일`],
+ night:['밤샘 고양이','밤 10시~새벽 4시에 깨어나요',Z('night',.1,.38),s=>[`메시지의 ${P(s.night)}를`,'밤 10시 넘어 보냈어요'],s=>`밤 10시 이후 ${P(s.night)}`],
+ early:['새벽 고양이','아침 9시 전에 이미 시작해요',Z('early',.05,.24),s=>[`메시지의 ${P(s.early)}를`,'아침 9시 전에 보냈어요'],s=>`아침 9시 전 ${P(s.early)}`],
+ lunch:['점심시간 고양이','12시에도 밥 대신 일을 시켜요',Z('lunch',.08,.17),s=>[`메시지의 ${P(s.lunch)}를`,'점심시간에 보냈어요'],s=>`점심시간 ${P(s.lunch)}`],
+ off:['퇴근 직전 고양이','오후 5~7시에 일을 몰아서 시켜요',Z('off',.22,.38),s=>[`메시지의 ${P(s.off)}를`,'퇴근 무렵에 보냈어요'],s=>`오후 5~7시 ${P(s.off)}`],
+ weekend:['주말 고양이','토요일과 일요일에도 만나요',Z('we',.08,.3),s=>[`메시지의 ${P(s.we)}를`,'주말에 보냈어요'],s=>`주말 ${P(s.we)}`],
+ multi:['저글링 고양이','프로젝트를 한꺼번에 여러 개 굴려요',Z('busy',8,22),s=>[`프로젝트 ${s.busy}개를`,'한꺼번에 굴렸어요'],s=>`굴린 프로젝트 ${s.busy}개`],
+ focus:['한 우물 고양이','프로젝트 하나만 깊게 파요',Z('top',.6,.92),s=>[`메시지의 ${P(s.top)}를`,'프로젝트 하나에 쏟았어요'],s=>`한 프로젝트에 ${P(s.top)}`],
+ burst:['몰아치기 고양이','평소엔 조용하다 하루에 몰아쳐요',Z('burst',6,18),s=>['제일 달린 날엔',`평소의 ${s.burst.toFixed(1)}배를 보냈어요`],s=>s.max?`하루 최고 ${N(s.max)}개`:`평소의 ${s.burst.toFixed(1)}배를 하루에`],
+ chat:['수다쟁이 고양이','하루에도 쉴 새 없이 말을 걸어요',Z('avg',32,100),s=>['쓰는 날마다 평균',`${N(s.avg)}번 말을 걸었어요`],s=>`하루 평균 ${N(s.avg)}개`],
+ research:['탐정 고양이','읽고 찾고 조사하는 일이 많아요',Z('res',.3,.55),s=>[`도구 실행의 ${P(s.res)}가`,'읽고 찾는 일이었어요'],s=>`읽기·조사 ${P(s.res)}`],
+ terminal:['터미널 고양이','명령 실행으로 다 해결해요',Z('cmd',.55,.78),s=>[`도구 실행의 ${P(s.cmd)}가`,'명령 실행이었어요'],s=>`명령 실행 ${P(s.cmd)}`],
+ craft:['목수 고양이','파일을 쓰고 고치는 손이 바빠요',Z('edit',.16,.36),s=>[`도구 실행의 ${P(s.edit)}가`,'파일을 쓰고 고치는 일이었어요'],s=>`파일 쓰기·수정 ${P(s.edit)}`],
+ link:['안테나 고양이','슬랙, 노션 같은 외부 서비스와 이어져요',Z('mcp',.05,.24),s=>[`도구 실행의 ${P(s.mcp)}가`,'외부 서비스 연결이었어요'],s=>`외부 서비스 ${P(s.mcp)}`],
+ lead:['대장 고양이','에이전트를 불러 일을 나눠 맡겨요',Z('ag',.12,.55),s=>[`에이전트에게 ${N(s.agn)}번`,'일을 맡겼어요'],s=>`에이전트 호출 ${N(s.agn)}번`],
+ surf:['서핑 고양이','웹 조사를 많이 시켜요',Z('web',.07,.22),s=>[`도구 실행의 ${P(s.web)}가`,'웹 조사였어요'],s=>`웹 조사 ${P(s.web)}`],
+ marathon:['마라톤 고양이','대화 하나를 길게 이어가요',Z('per',40,130),s=>['대화 하나에 평균',`메시지 ${N(s.per)}개를 보냈어요`],s=>`대화 하나에 메시지 ${N(s.per)}개`],
+ commit:['커밋 공장 고양이','AI와 만든 커밋이 쏟아져요',Z('cpd',8,36),s=>['쓰는 날마다 평균',`커밋 ${s.cpd.toFixed(1)}개를 만들었어요`],s=>`하루 평균 커밋 ${s.cpd.toFixed(1)}개`],
+ monday:['월요일 고양이','월요일에 일을 몰아서 시켜요',Z('mon',.24,.42),s=>[`메시지의 ${P(s.mon)}를`,'월요일에 보냈어요'],s=>`월요일 ${P(s.mon)}`],
+ writer:['소설가 고양이','한마디에 길게 답하게 해요',Z('opm',12e3,4e4),s=>['메시지 하나에 평균',`${B(s.opm)} 토큰을 받았어요`],s=>`메시지당 출력 ${B(s.opm)} 토큰`],
+ gap:['겨울잠 고양이','한동안 쉬었다가 돌아왔어요',Z('gap',21,75),s=>[`${s.gap}일을 푹 쉬고`,'다시 돌아왔어요'],s=>`가장 길게 쉰 ${s.gap}일`],
+ duo:['양손잡이 고양이','Claude Code와 Codex를 같이 써요',Z('duo',.1,.4),s=>['Claude Code와 Codex를','양손에 쥐고 써요'],s=>`덜 쓴 AI도 메시지 ${P(s.duo)}`],
+ mix:['변덕쟁이 고양이','모델을 이것저것 바꿔 써요',Z('mix',.45,.75),s=>['한 모델로는 부족해서',`${P(s.mix)}는 다른 모델에 맡겼어요`],s=>`다른 모델이 쓴 글 ${P(s.mix)}`],
  newbie:['새싹 고양이','메시지가 아직 50개 미만',()=>0,s=>['이제 막','시작했어요'],s=>`메시지 ${N(s.n)}개`]};
 
 // 콤보: 가장 튀는 습관과 짝이 되는 습관까지 0.5점을 넘으면 두 가지를 합친 고양이가 된다
@@ -652,15 +654,15 @@ async function gif(W,H,shot,tell){
    if(e!==undefined)p=e;else{em(p);if(nx<4096){tb.set(k,nx);if(nx===1<<cs&&cs<12)cs++;nx++}else{em(256);tb=new Map;cs=9;nx=258}p=v}}
   em(p);em(257);if(nb)blk.push(acc&255);fl();out.push(0);prev=ix}
  w(59);return new Blob([new Uint8Array(out)],{type:'image/gif'})}
-const MID={commit:-3.3,train:-3,rapid:-2.5},
- // 장면에 작은 빈틈이 있으면 첫 바탕색으로 메운다. cut 이면 고양이를 가운데 두고 정사각형으로 자른다
- shot=(g,t,c,f,s,cut)=>{const{width:w,height:h}=g.canvas;g.globalAlpha=1;g.fillStyle=ART(t,c,f)[0][4];g.fillRect(0,0,w,h);if(cut)g.setTransform(1,0,0,1,-Math.round((14+(MID[t]||0))*s-w/2),0);paint(g,t,c,f,s);g.setTransform(1,0,0,1,0,0)},
- // 카드의 고양이를 128px 슬랙 이모지로. 커스텀은 그림이 차지한 폭에 맞춰 자른다. 높이보다 넓으면 위아래를 투명하게 둔다
+const MID={commit:-3.3,train:-3,rapid:-4.2},EM=8.8,
+ // 장면에 작은 빈틈이 있으면 첫 바탕색으로 메운다. cut 이면 고양이가 꽉 차게 정사각형으로 자른다
+ shot=(g,t,c,f,s,cut)=>{const{width:w,height:h}=g.canvas;g.globalAlpha=1;g.fillStyle=ART(t,c,f)[0][4];g.fillRect(0,0,w,h);if(cut)g.setTransform(1,0,0,1,-Math.round((14+(MID[t]||0))*s-w/2),-Math.round(3.4*s));paint(g,t,c,f,s);g.setTransform(1,0,0,1,0,0)},
+ // 카드의 고양이를 128px 슬랙 이모지로. 작게 봐도 얼굴이 보이게 고양이 둘레만 자른다. 커스텀은 그림에 적힌 자리(가운데 x, 위쪽 y, 폭)를 쓴다
  emo=(s,tell)=>{const g=ctx(128,128),px=()=>g.getImageData(0,0,128,128).data,A=s.art;
-  if(!A)return gif(128,128,async f=>{await new Promise(k=>setTimeout(k));shot(g,kin(s),s.fur,f,6.2,1);return px()},tell);
-  const[b1,b2]=A.s.bg||['#f4e3c3','#dcc08e'],z=A.f.flat(2).filter(q=>q[2]<20&&q[5]!==0),l=Math.max(-7,Math.min(0,...z.map(q=>q[0]))),r=Math.min(21,Math.max(15,...z.map(q=>q[0]+q[2]))),w=Math.max(520,Math.min(704,(r-l+.6)*25.13)),x=Math.max(48,Math.min(752-w,98.5+((l+r)/2+5)*25.13-w/2));
+  if(!A)return gif(128,128,async f=>{await new Promise(k=>setTimeout(k));shot(g,kin(s),s.fur,f,EM,1);return px()},tell);
+  const[b1,b2]=A.s.bg||['#f4e3c3','#dcc08e'],[cx,top,wd]=A.s.em||[7,-1,14],w=wd*25.13,x=Math.max(48,Math.min(752-w,98.5+(cx+5)*25.13-w/2)),y=Math.max(130,Math.min(650-w,136+(top+4.2)*25.13));
   return gif(128,128,f=>new Promise((ok,no)=>{const m=new Image;m.onload=()=>{g.clearRect(0,0,128,128);g.drawImage(m,0,0,128,128);ok(px())};m.onerror=no;
-   m.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="${n2(x)} ${n2(390-w/2)} ${n2(w)} ${n2(w)}"><defs><clipPath id="p"><rect x="48" y="130" width="704" height="520"/></clipPath></defs><g clip-path="url(#p)"><path fill="${b1}" d="M48 130h704v520H48z"/><path fill="${b2}" d="M48 545h704v105H48z"/><svg overflow="visible" x="98" y="136" width="604" height="500" viewBox="-5 -4.2 24 19.9" shape-rendering="crispEdges">${cat(A,f)}</svg></g></svg>`)}),tell)},
+   m.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="${n2(x)} ${n2(y)} ${n2(w)} ${n2(w)}"><defs><clipPath id="p"><rect x="48" y="130" width="704" height="520"/></clipPath></defs><g clip-path="url(#p)"><path fill="${b1}" d="M48 130h704v520H48z"/><path fill="${b2}" d="M48 545h704v105H48z"/><svg overflow="visible" x="98" y="136" width="604" height="500" viewBox="-5 -4.2 24 19.9" shape-rendering="crispEdges">${cat(A,f)}</svg></g></svg>`)}),tell)},
  emoName=s=>`cat-${s.art?s.art.id.replace(/_/g,'-'):kin(s)+'-'+s.fur}-emoji.gif`;
 // 여기까지 갤러리 페이지와 같이 쓴다
 
@@ -671,7 +673,7 @@ const pic=(t,c)=>`<canvas width="448" height="331" data-s="${t}" data-c="${c}" r
  fig=(t,c,n,p,me)=>`<div${me?' class="me"':''}>${pic(t,c)}<b>${n}</b><p>${p}</p></div>`;
 function cats(s){const me=kin(s),one=(k,i)=>fig(k,k===me?s.fur:furs[i*3%8],info(k)[0],info(k)[1],k===me);
  $('cats').innerHTML=Object.keys(TY).map(one).join('');$('combo').innerHTML=Object.keys(CB).map(one).join('');
- $('furs').innerHTML=furs.map(c=>fig(me,c,COAT[c].n,FUR[c].map(t=>TY[t][0].replace(' 고양이','')).join(', '),c===s.fur)).join('')}
+ if(GAL.url){$('rl').href=GAL.url+'#rule';$('rl').hidden=false}$('furs').innerHTML=furs.map(c=>fig(me,c,COAT[c].n,FUR[c].map(t=>TY[t][0].replace(' 고양이','')).join(', '),c===s.fur)).join('')}
 function show(d){
  D=d;const s=S=stats(d),by=d.by||{claude:d.prompts},cl='claude'in by,cx='codex'in by,ap=cl&&cx?'Claude Code와 Codex':cl?'Claude Code':'Codex',ai=cl&&cx?'AI':cl?'Claude':'Codex',L=cl?'남은 대화의 ':'';
  fn=`${cl&&cx?'claude-codex':cl?'claude-code':'codex'}-${d.year}-card.png`;document.title=`${d.year} ${ap} 결산`;$('tlh').textContent=ai+'가 한 일';
@@ -683,7 +685,7 @@ function show(d){
  $('nums').innerHTML=[[s.act+'일',ap+'를 쓴 날',cl?'지워진 대화의 흔적까지 포함':'대화 기록과 커밋 날짜 기준'],[s.best+'일','최장 연속 사용',s.best>1?md(s.start)+' ~ '+md(s.end):md(s.end)],s.com?[N(s.com)+'개',ai+'와 함께 만든 커밋',s.cd+'일 동안']:top,[N(s.n)+'개',cl?'남아 있는 메시지':'보낸 메시지',cl&&cx?`Claude Code ${N(by.claude)}개, Codex ${N(by.codex)}개`:s.com?'하루 최고 '+N(s.max)+'개, '+md(s.maxd):'대화 '+N(d.sessions)+'개'],[B(d.out),L+'출력 토큰','캐시로 다시 읽은 토큰 '+B(d.cache)],[N(tc)+'번',L+'도구 실행','메시지 하나에 평균 '+(tc/s.n).toFixed(1)+'번']].map(x=>`<div><div class="big">${x[0]}</div><span>${x[1]}</span><small>${x[2]}</small></div>`).join('');
  // 등급
  const g=s.gr,need=(g.i+1)*6.25-g.pt;$('grh').textContent=(guest?'':'내 ')+'등급은 '+g.name;$('grs').textContent=`100점에 ${g.pt.toFixed(1)}점이에요.`+(g.i<15?` ${need<.1?'0.1점 이내로':need.toFixed(1)+'점만'} 더 모으면 ${gn(g.i+1)+(/3$/.test(gn(g.i+1))?'으로':'로')} 올라가요.`:' 더 올라갈 곳이 없어요.');
- $('grb').innerHTML=SC.map((x,i)=>`<div class="br" data-t="${x[0]} ${x[3](s)}, ${x[1]}점 만점에 ${g.ps[i].toFixed(1)}점"><span>${x[0]}<br><span style="color:var(--sub);font-size:15px">${x[3](s)}</span></span><i style="width:${g.ps[i]/x[1]*100}%"></i><em>${g.ps[i].toFixed(1)} / ${x[1]}점</em></div>`).join('');
+ $('grb').innerHTML=SC.map((x,i)=>`<div class="br" data-t="${x[0]} ${x[3](x[2](s))}, ${x[1]}점 만점에 ${g.ps[i].toFixed(1)}점"><span>${x[0]}<br><span style="color:var(--sub);font-size:15px">${x[3](x[2](s))}</span></span><i style="width:${g.ps[i]/x[1]*100}%"></i><em>${g.ps[i].toFixed(1)} / ${x[1]}점</em></div>`).join('');
  $('lad').innerHTML=GR.map((x,k)=>`<div>${gem(x)}<b>${x[0]}</b>${(k>4?[15]:[0,1,2].map(j=>k*3+j)).map(i=>`<span${i===g.i?' class="me" aria-current="true"':''}>${i>14?'최고':3-i%3}</span>`).join('')}</div>`).join('');
  // 달력
  const mo=Array(12).fill(0),ma=Array(12).fill(0),mc=Array(12).fill(0),mi=k=>+k.slice(5,7)-1;for(const k of s.ks){mo[mi(k)]+=d.days[k]||0;ma[mi(k)]++;mc[mi(k)]+=d.commits[k]||0}
