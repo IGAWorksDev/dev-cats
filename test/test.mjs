@@ -1,0 +1,43 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir, release } from 'node:os';
+import { join } from 'node:path';
+import { sort } from '../site/cards.mjs';
+import { render, gallery } from '../site/render.mjs';
+
+const card = { type: 'streak', tr: ['multi', 'marathon', 'commit'], act: 165, g: 13, year: 2026, v: { best: 40, busy: 14, per: 72, cpd: 17 } };
+const issue = (number, login, body, type = 'User') => ({ number, user: { login, type }, body, labels: [], created_at: '2026-12-16T00:00:00Z' });
+const form = c => '### 카드 값\n\n```json\n' + JSON.stringify(c) + '\n```';
+
+test('한 사람에 새 카드 한 장만 남고, 이상한 값은 걸러진다', () => {
+  const r = sort([issue(1, 'a', form(card)), issue(2, 'a', form({ ...card, g: 3 })), issue(3, 'b', form({ ...card, type: '<img>' })), issue(4, 'c', null), issue(5, 'd', form({ ...card, v: { ...card.v, best: '40' } })), issue(6, 'bot', form(card), 'Bot'), issue(7, 'e', form({ ...card, x: '<script>' }))]);
+  assert.deepEqual(r.cards.map(c => [c.name, c.card.g]), [['e', 13], ['a', 3]]);
+  assert.deepEqual(r.cards[0].card, card);
+  assert.deepEqual([r.old, r.broken], [[1], [5, 4, 3]]);
+});
+
+test('갤러리 방식에 맞는 페이지가 나오고 올리기 키는 들어가지 않는다', () => {
+  const a = render(gallery(), 'dev-cats', { cards: [], arts: [] }), b = render({ repo: 'o/r', url: 'https://x/', api: 'https://api.x/', key: 'SECRET' }, 'm');
+  assert.match(a, /connect-src 'none'/); assert.match(b, /connect-src https:\/\/api\.x\/;/);
+  assert.ok(!b.includes('SECRET')); for (const h of [a, b]) assert.ok(!/\{\{|<!--\/?(api|github)-->|\/\*(SHARED|FONT)\*\//.test(h));
+});
+
+test('기록을 세어 결산 페이지를 만든다', () => {
+  const home = mkdtempSync(join(tmpdir(), 'cats-')), year = new Date().getMonth() ? new Date().getFullYear() : new Date().getFullYear() - 1, at = `${year}-03-02T03:00:00.000Z`;
+  const save = (dir, name, lines) => { const d = join(home, ...dir); mkdirSync(d, { recursive: true }); writeFileSync(join(d, name), lines.map(x => JSON.stringify(x)).join('\n')) };
+  mkdirSync(join(home, 'Downloads'));
+  save(['.claude', 'projects', 'p'], 's.jsonl', [
+    { type: 'user', uuid: 'u1', sessionId: 's', timestamp: at, cwd: home, message: { content: '비밀 이야기' } },
+    { type: 'assistant', uuid: 'a1', sessionId: 's', timestamp: at, message: { id: 'm1', model: 'claude-opus-4-5', usage: { output_tokens: 10 }, content: [{ type: 'tool_use', id: 't1', name: 'Bash' }] } }]);
+  save(['.codex', 'sessions', '2026'], 'rollout-x.jsonl', [
+    { type: 'session_meta', timestamp: at, payload: { id: 'c', cwd: home, source: 'cli' } },
+    { type: 'event_msg', timestamp: at, payload: { type: 'user_message', message: '비밀 이야기 둘' } }]);
+  const env = { ...process.env, HOME: home, USERPROFILE: home, NO_OPEN: '1' }; delete env.CLAUDE_CONFIG_DIR; delete env.CODEX_HOME;
+  execFileSync(process.execPath, [join(import.meta.dirname, '../plugins/year-in-review/skills/year-in-review/scripts/year-in-review.js')], { env, cwd: home });
+  const out = readdirSync(join(home, 'Downloads')); assert.equal(out.length, 1);
+  const html = readFileSync(join(home, 'Downloads', out[0]), 'utf8'), { d } = JSON.parse(html.match(/id="data">(.*?)<\/script>/)[1]);
+  assert.ok(!html.includes('비밀 이야기')); assert.ok(d.by.claude >= 1 && d.by.codex >= 1);
+  if (process.platform !== 'win32' && !/microsoft/i.test(release())) assert.equal(d.prompts, 2); // 윈도우와 WSL 은 서로의 기록까지 세므로 더 나올 수 있다
+});

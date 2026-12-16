@@ -1,0 +1,18 @@
+name: 고양이 카드 올리기
+description: 결산 페이지에서 "갤러리에 올리기"를 누르면 값이 채워져서 열려요
+title: "고양이 카드"
+labels: [card]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        값은 그대로 두고 아래 초록 버튼만 눌러주세요. 몇 분 뒤에 갤러리에 나와요.
+        GitHub 아이디와 아래 값은 누구나 볼 수 있어요. 나중에 이 이슈를 닫으면 갤러리에서 내려가요.
+  - type: textarea
+    id: card
+    attributes:
+      label: 카드 값
+      description: 비어 있으면 결산 페이지에서 "갤러리에 올리기"를 눌러서 다시 열어주세요.
+      render: json
+    validations:
+      required: true
