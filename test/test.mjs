@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { tmpdir, release } from 'node:os';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { deflateRawSync } from 'node:zlib';
 import { sort, dress, seal, openArt, person } from '../site/cards.mjs';
@@ -43,7 +43,7 @@ test('갤러리 방식에 맞는 페이지가 나오고 올리기 키는 들어�
   assert.ok(!b.includes('SECRET')); for (const h of [a, b]) assert.ok(!/\{\{|<!--\/?(api|github)-->|\/\*(SHARED|FONT)\*\//.test(h));
 });
 
-test('기록을 세어 결산 페이지를 만든다', () => {
+test('기록을 세어 결산 페이지를 만든다', async () => {
   const home = mkdtempSync(join(tmpdir(), 'cats-')), year = new Date().getMonth() ? new Date().getFullYear() : new Date().getFullYear() - 1, at = `${year}-03-02T03:00:00.000Z`;
   const save = (dir, name, lines) => { const d = join(home, ...dir); mkdirSync(d, { recursive: true }); writeFileSync(join(d, name), lines.map(x => JSON.stringify(x)).join('\n')) };
   mkdirSync(join(home, 'Downloads'));
@@ -53,10 +53,32 @@ test('기록을 세어 결산 페이지를 만든다', () => {
   save(['.codex', 'sessions', '2026'], 'rollout-x.jsonl', [
     { type: 'session_meta', timestamp: at, payload: { id: 'c', cwd: home, source: 'cli' } },
     { type: 'event_msg', timestamp: at, payload: { type: 'user_message', message: '비밀 이야기 둘' } }]);
-  const env = { ...process.env, HOME: home, USERPROFILE: home, NO_OPEN: '1' }; delete env.CLAUDE_CONFIG_DIR; delete env.CODEX_HOME;
+  // Kiro: 파일에 하나, DB 에 하나. 겹친 메시지와 하위 에이전트의 대화는 세지 않는다
+  const sec = Date.parse(at) / 1e3, kiro = (id, more, text) => {
+    save(['.kiro', 'sessions', 'cli'], id + '.json', [{ session_id: id, cwd: home, created_at: at, ...more }]);
+    save(['.kiro', 'sessions', 'cli'], id + '.jsonl', [{ version: 'v1', kind: 'Prompt', data: { message_id: 'p', content: [{ kind: 'text', data: text }], meta: { timestamp: sec } } }, { version: 'v1', kind: 'AssistantMessage', data: { message_id: 'a', content: [{ kind: 'toolUse', data: { toolUseId: id + 't', name: 'shell' } }] } }]) };
+  kiro('k1', {}, '비밀 이야기 셋째'); kiro('k2', { parent_session_id: 'k1', session_created_reason: 'subagent' }, '비밀 이야기 하위'); kiro('k3', { parent_session_id: 'k1', session_created_reason: 'rewind' }, '비밀 이야기 셋째');
+  const { DatabaseSync } = await import('node:sqlite'), dir = join(home, '.local/share/kiro-cli'); mkdirSync(dir, { recursive: true });
+  const db = new DatabaseSync(join(dir, 'data.sqlite3')), turn = (prompt, t) => ({ user: { timestamp: t, content: { Prompt: { prompt } } }, request_metadata: { tool_use_ids_and_names: [['d1', 'fs_read']] } });
+  db.exec('create table conversations_v2(key text,conversation_id text,value text,created_at integer,updated_at integer)');
+  db.prepare('insert into conversations_v2 values(?,?,?,?,?)').run(home, 'k0', JSON.stringify({ history: [turn('비밀 이야기 넷째야', `${year}-04-02T03:00:00Z`), turn('/usage', `${year}-04-02T03:01:00Z`), { user: { timestamp: null, content: { ToolUseResults: {} } } }] }), Date.parse(at), 0); db.close();
+  const env = { ...process.env, HOME: home, USERPROFILE: home, NO_OPEN: '1', ONLY_HOME: '1' }; delete env.CLAUDE_CONFIG_DIR; delete env.CODEX_HOME;
   execFileSync(process.execPath, [join(import.meta.dirname, '../plugins/year-in-review/skills/year-in-review/scripts/year-in-review.js')], { env, cwd: home });
-  const out = readdirSync(join(home, 'Downloads')); assert.equal(out.length, 1);
+  const out = readdirSync(join(home, 'Downloads')); assert.equal(out.length, 1); assert.match(out[0], /^claude-codex-kiro-/);
   const html = readFileSync(join(home, 'Downloads', out[0]), 'utf8'), { d } = JSON.parse(html.match(/id="data">(.*?)<\/script>/)[1]);
-  assert.ok(!html.includes('비밀 이야기')); assert.ok(d.by.claude >= 1 && d.by.codex >= 1);
-  if (process.platform !== 'win32' && !/microsoft/i.test(release())) assert.equal(d.prompts, 2); // 윈도우와 WSL 은 서로의 기록까지 세므로 더 나올 수 있다
+  assert.ok(!html.includes('비밀 이야기'));
+  assert.deepEqual([d.prompts, d.by], [4, { claude: 1, codex: 1, kiro: 2 }]);
+  assert.deepEqual(Object.fromEntries(d.tools), { '명령 실행': 4, '파일 읽기·검색': 1 });
+});
+
+test('한국어 문구마다 영어가 있다', () => {
+  const root = join(import.meta.dirname, '..'), dir = 'plugins/year-in-review/skills/year-in-review/scripts/', en = JSON.parse(readFileSync(join(root, dir, 'en.json'), 'utf8')), ko = /[가-힣]/, keys = new Set;
+  for (const f of [dir + 'template.html', 'site/page.html']) {
+    const t = readFileSync(join(root, f), 'utf8').replace(/<!--api-->[^]*?<!--\/api-->/g, ''); // 사내용 갤러리의 글은 한국어만 있다
+    for (const m of t.matchAll(/\bT\('([^']*)'/g)) keys.add(m[1]);
+    for (let i = -1; (i = t.indexOf('T`', i + 1)) >= 0;) { if (/\w/.test(t[i - 1])) continue; let k = '', n = 0; for (let j = i + 2; t[j] !== '`'; j++) if (t.startsWith('${', j)) { for (let d = 0; ; j++) if (t[j] === '{') d++; else if (t[j] === '}' && !--d) break; k += `{${n++}}` } else k += t[j]; keys.add(k) }
+    for (const m of t.slice(t.indexOf('<body>'), t.indexOf('<script')).replace(/<(h1|code)\b[^]*?<\/\1>/g, '').matchAll(/>([^<>]*[가-힣][^<>]*)<|aria-label="([^"]*)"/g)) { const k = (m[1] ?? m[2]).trim(); if (!Object.keys(en).some(x => x === k || x.includes('<') && x.includes(k))) keys.add(k) }
+  }
+  assert.deepEqual([...keys].filter(k => ko.test(k) && !(k in en)), []);
+  for (const [k, v] of Object.entries(en)) { assert.ok(!ko.test(v), v); assert.deepEqual(new Set(v.match(/\{\d\}/g)), new Set(k.match(/\{\d\}/g)), k) }
 });

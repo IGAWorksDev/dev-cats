@@ -1,0 +1,19 @@
+name: Post my cat card
+description: Press "Post to gallery" on your page and this opens with the values filled in
+title: "Cat card"
+labels: [card]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Leave the values as they are and press the green button below. Your cat shows up in the gallery a few minutes later.
+        Anyone can see your GitHub username and the values below. Close this issue any time to remove your card.
+        If you picked custom art, that one picture is made public too. The values left in the issue can still open it after you close, so post only what you are happy to share.
+  - type: textarea
+    id: card
+    attributes:
+      label: Card values
+      description: If this is empty, press "Post to gallery" on your page to open it again.
+      render: json
+    validations:
+      required: true

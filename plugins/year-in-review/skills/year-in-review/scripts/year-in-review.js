@@ -1,11 +1,14 @@
 /*
- Claude Code·Codex 연말 결산: node year-in-review.js [이름]
- 이 PC의 Claude Code 기록(~/.claude)과 Codex 기록(~/.codex), 작업한 폴더의 커밋 날짜를 읽기만 하고, 개수를 세서 결과 HTML 하나를 만들어 연다.
- 둘 중 하나만 써도 되고, 둘 다 쓰면 합쳐서 센다.
+ Claude Code·Codex·Kiro 연말 결산: node year-in-review.js [이름]
+ 이 PC의 Claude Code 기록(~/.claude), Codex 기록(~/.codex), Kiro CLI 기록(~/.kiro), 작업한 폴더의 커밋 날짜를 읽기만 하고, 개수를 세서 결과 HTML 하나를 만들어 연다.
+ 하나만 써도 되고, 여럿을 쓰면 합쳐서 센다.
  네트워크로 보내는 것은 없다. 대화 내용과 프로젝트 이름은 결과에 넣지 않는다.
 */
 const fs=require('fs'),os=require('os'),path=require('path'),cp=require('child_process'),zlib=require('zlib');
 const TEMPLATE=fs.readFileSync(path.join(__dirname,'template.html'),'utf8');
+const EN=JSON.parse(fs.readFileSync(path.join(__dirname,'en.json'),'utf8'));
+// 알림과 파일 이름은 컴퓨터 언어를 따른다. 결과 페이지는 브라우저 언어를 따르고 거기서 바꿀 수 있다
+const KO=/^ko/i.test(Intl.DateTimeFormat().resolvedOptions().locale)||/^ko/i.test(process.env.LC_ALL||process.env.LANG||''),L=(ko,en)=>KO?ko:en;
 let GAL=null;try{GAL=JSON.parse(fs.readFileSync(path.join(__dirname,'gallery.json'),'utf8'))}catch{}
 const now=new Date,year=now.getMonth()?now.getFullYear():now.getFullYear()-1;
 
@@ -13,17 +16,19 @@ const now=new Date,year=now.getMonth()?now.getFullYear():now.getFullYear()-1;
 function roots(){
  const E=process.env,homes=[os.homedir()];
  const sh=(c,a,enc)=>{try{return cp.execFileSync(c,a,{timeout:8000,windowsHide:true,stdio:['ignore','pipe','ignore']}).toString(enc||'utf8').replace(/[\0\r]/g,'').trim()}catch{return''}};
- if(process.platform==='win32'){
+ if(E.ONLY_HOME);else if(process.platform==='win32'){ // ONLY_HOME 은 시험할 때 다른 홈 폴더를 안 보게 한다
   // VS Code의 Node는 \\호스트 경로를 막으므로 이 PC 안의 WSL만 허용
   if(process.uncHostAllowlist)process.uncHostAllowlist.add('wsl.localhost');
   for(const d of sh('wsl.exe',['-l','-q'],'utf16le').split('\n').map(x=>x.trim()).filter(x=>x&&!/^docker|\s/.test(x))){
-   const h=`\\\\wsl.localhost\\${d}\\home`;try{for(const u of fs.readdirSync(h))homes.push(path.join(h,u))}catch{console.log(`WSL(${d}) 기록은 읽지 못해서 빠졌어요.`)}}
+   const h=`\\\\wsl.localhost\\${d}\\home`;try{for(const u of fs.readdirSync(h))homes.push(path.join(h,u))}catch{console.log(L(`WSL(${d}) 기록은 읽지 못해서 빠졌어요.`,`Could not read the history in WSL (${d}), so it is not included.`))}}
  }else if(/microsoft/i.test(os.release())){
   const w=sh('cmd.exe',['/c','echo %USERPROFILE%']);if(/^[A-Z]:/i.test(w))homes.push(sh('wslpath',['-u',w]));
  }
  const is=x=>{try{return fs.statSync(x).isDirectory()}catch{return false}};
- return homes.flatMap((h,i)=>{const c=!i&&E.CLAUDE_CONFIG_DIR||path.join(h,'.claude'),x=!i&&E.CODEX_HOME||path.join(h,'.codex');
-  return[{tool:'claude',base:c,dirs:[path.join(c,'projects')].filter(is)},{tool:'codex',base:x,dirs:['sessions','archived_sessions'].map(n=>path.join(x,n)).filter(is)}]}).filter(r=>r.dirs.length);
+ return homes.flatMap((h,i)=>{const c=!i&&E.CLAUDE_CONFIG_DIR||path.join(h,'.claude'),x=!i&&E.CODEX_HOME||path.join(h,'.codex'),
+   // Kiro CLI는 예전 대화를 DB 하나에, 요즘 대화를 파일로 남긴다
+   db=['.local/share/kiro-cli','Library/Application Support/kiro-cli','AppData/Local/Kiro-Cli'].map(p=>path.join(h,p,'data.sqlite3')).filter(p=>fs.existsSync(p));
+  return[{tool:'claude',base:c,dirs:[path.join(c,'projects')].filter(is)},{tool:'codex',base:x,dirs:['sessions','archived_sessions'].map(n=>path.join(x,n)).filter(is)},{tool:'kiro',base:path.join(h,'.kiro'),dirs:[path.join(h,'.kiro','sessions','cli')].filter(is),db}]}).filter(r=>r.dirs.length||r.db&&r.db.length);
 }
 function files(dir,out=[]){let l=[];try{l=fs.readdirSync(dir,{withFileTypes:true})}catch{}
  for(const e of l){const p=path.join(dir,e.name);if(e.isDirectory())files(p,out);else if(/\.jsonl(\.zst)?$/.test(e.name))out.push(p)}return out}
@@ -113,9 +118,34 @@ function codex(f){
   else if(own&&e.q)Q.set(id+'/'+(cut+i),[e.t,slug(e.cwd),meta.session_id||id,'codex'])});
 }
 
+// Kiro CLI 기록. 토큰은 남지 않으므로 메시지와 도구 실행만 센다. 같은 대화가 두 곳에 있을 수 있어 시각과 길이가 같은 메시지는 한 번만 센다
+const kiroKind=n=>/^(shell|execute_bash|execute_cmd|use_aws)$/.test(n)?'명령 실행':/^(fs_read|read|grep|glob|code)$/.test(n)?'파일 읽기·검색':/^(fs_write|write)$/.test(n)?'파일 쓰기·수정':/^web_(search|fetch)$/.test(n)?'웹 조사':/^(subagent|use_subagent|delegate|spawn_run|task)$/.test(n)?'에이전트에 맡김':/^(thinking|dummy|summary)$/.test(n)?null:/___|^@|^API/.test(n)?'외부 서비스 연결':'기타';
+const kiroTool=(id,n,t)=>{const k=kiroKind(n||'');if(k&&!T.has(id))T.set(id,[t,k])},kiroSay=(t,len,cwd,id)=>{const k='kiro/'+Math.round(t/1e3)+'/'+len;if(!Q.has(k))Q.set(k,[t,slug(cwd||''),id,'kiro'])};
+function kiro(f){
+ let j;try{j=JSON.parse(fs.readFileSync(f.slice(0,-1),'utf8'))}catch{return}
+ // 하위 에이전트의 대화는 직접 보낸 메시지가 아니다. 되감기로 갈라진 대화는 센다
+ const own=!j.parent_session_id||j.session_created_reason==='rewind';let t=Date.parse(j.created_at);
+ each(f,l=>{const k=l.slice(0,60);if(!/"(Prompt|AssistantMessage)"/.test(k))return;let d;try{d=JSON.parse(l)}catch{return}
+  const c=d.data&&d.data.content;if(!Array.isArray(c))return;
+  if(d.kind==='Prompt'){const m=d.data.meta&&d.data.meta.timestamp;if(m)t=m<1e11?m*1e3:m;const s=c.map(b=>b&&b.kind==='text'&&typeof b.data==='string'?b.data:'').join(' ').trim();if(own&&s&&!s.startsWith('/'))kiroSay(t,s.length,j.cwd,j.session_id)}
+  else for(const b of c)if(b&&b.kind==='toolUse'&&b.data)kiroTool(b.data.toolUseId,b.data.name,t)})}
+function kiroDb(f){
+ // 대화 내용은 꺼내지 않고 시각, 길이, 도구 이름만 뽑는다
+ const sql=(tb,id,at)=>`select json_array(${id},c.key,${at},json_extract(e.value,'$.user.timestamp'),json_extract(e.value,'$.request_metadata.request_start_timestamp_ms'),length(trim(json_extract(e.value,'$.user.content.Prompt.prompt'))),substr(trim(json_extract(e.value,'$.user.content.Prompt.prompt')),1,1)='/',json_extract(e.value,'$.request_metadata.tool_use_ids_and_names')) from ${tb} c,json_each(c.value,'$.history') e`;
+ const py="import sqlite3,sys\nfor r in sqlite3.connect('file:'+sys.argv[1]+'?mode=ro',uri=True).execute(sys.stdin.read()):print(r[0])";
+ const w=f.match(/^\\\\wsl\.localhost\\([^\\]+)(.*)/),p=w?w[2].replace(/\\/g,'/'):f,u=encodeURI(p.replace(/\\/g,'/')).replace(/[?#]/g,encodeURIComponent);
+ const run=(c,a,q)=>cp.execFileSync(w?'wsl.exe':c,w?['-d',w[1],'--',c,...a]:a,{input:q,maxBuffer:1<<30,windowsHide:true,stdio:['pipe','pipe','ignore']}).toString().split('\n').filter(Boolean);
+ const rows=q=>{let n=0;for(const go of[()=>{if(w)throw 0;const{DatabaseSync}=require('node:sqlite'),d=new DatabaseSync(f,{readOnly:true});try{return d.prepare(q).all().map(r=>Object.values(r)[0])}finally{d.close()}},()=>run('sqlite3',['-readonly',p],q+';'),()=>run('python3',['-c',py,u],q)])try{return go()}catch{n++}return null};
+ const a=rows(sql('conversations_v2','c.conversation_id','c.created_at')),b=rows(sql('conversations',"json_extract(c.value,'$.conversation_id')",'null'));
+ if(!a&&!b)console.log(L('Kiro의 예전 대화(DB)는 읽지 못해서 빠졌어요. Node.js 22.13 이상으로 돌리면 들어가요.','Could not read the older Kiro conversations (database), so they are not included. Node.js 22.13 or later can read them.'));
+ for(const l of[...a||[],...b||[]]){let r;try{r=JSON.parse(l)}catch{continue}
+  const[id,cwd,at,ts,ms,len,cmd,tl]=r,t=Date.parse(ts)||ms||at;if(!t)continue;
+  if(len&&!cmd)kiroSay(t,len,cwd,id);for(const x of Array.isArray(tl)?tl:[])kiroTool(x[0],x[1],t)}}
+
 // 대화 파일이 없어도 남는 흔적: 터미널 입력 기록, 사용 통계, 함께 만든 커밋. Claude Code는 30일이 지난 대화를 지운다
 const key=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},X=new Map,K=new Map,used=new Set;
 function traces({tool,base}){
+ if(tool==='kiro')return;
  const rd=p=>{try{return fs.readFileSync(p,'utf8')}catch{return''}},see=t=>X.set(key(t),tool);
  const had=tool==='codex'?live:new Set([...Q.values()].map(x=>x[2]));
  rd(path.join(base,'history.jsonl')).split('\n').forEach((l,i)=>{let h;try{h=JSON.parse(l)}catch{return}
@@ -149,24 +179,26 @@ function total(){
  r.commits={};for(const k of K.values())r.commits[k]=(r.commits[k]||0)+1;r.seen=[...X.keys()].filter(k=>k.startsWith(year+'-'));return r}
 
 // 3. 결과 만들고 열기
-const rs=roots(),NAME={claude:'Claude Code',codex:'Codex'};if(!rs.length){console.log('이 PC에서 Claude Code나 Codex 기록 폴더를 찾지 못했어요.');process.exit(1)}
+const rs=roots(),NAME={claude:'Claude Code',codex:'Codex',kiro:'Kiro'};if(!rs.length){console.log(L('이 PC에서 Claude Code, Codex, Kiro 기록을 찾지 못했어요.','No Claude Code, Codex or Kiro history found on this computer.'));process.exit(1)}
 for(const r of rs){
+ if(r.tool==='kiro'){const fl=r.dirs.flatMap(d=>fs.readdirSync(d).filter(f=>f.endsWith('.jsonl')).map(f=>path.join(d,f)));
+  console.log(L(`Kiro ${r.base} : 기록 파일 ${fl.length}개${r.db.length?'와 DB':''} 읽는 중 (많으면 몇 분 걸려요)`,`Kiro ${r.base}: reading ${fl.length} files${r.db.length?' and a database':''} (can take a few minutes)`));fl.forEach(kiro);r.db.forEach(kiroDb);continue}
  let fl=r.dirs.flatMap(d=>files(d).filter(f=>r.tool==='codex'?/^rollout-/.test(path.basename(f)):f.endsWith('.jsonl')).map(f=>[f,d]));
- console.log(`${NAME[r.tool]} ${r.base} : 기록 파일 ${fl.length}개 읽는 중`);
+ console.log(L(`${NAME[r.tool]} ${r.base} : 기록 파일 ${fl.length}개 읽는 중`,`${NAME[r.tool]} ${r.base}: reading ${fl.length} files`));
  if(r.tool==='claude')for(const[f,d]of fl){const pj=path.relative(d,f).split(path.sep)[0].toLowerCase().split('--claude-worktrees-')[0],side=/[\\/]subagents[\\/]/.test(f);each(f,l=>line(l,pj,side))}
  else{const bn=f=>path.basename(f).replace(/\.zst$/,''),one=new Map;for(const[f]of fl)if(!one.has(bn(f))||!f.endsWith('.zst'))one.set(bn(f),f);
   for(const k of [...one.keys()].sort())codex(one.get(k))}}
-if(packed)console.log(`압축된 Codex 기록 ${packed}개는 풀지 못해서 빠졌어요. Node.js 22.15 이상이나 VS Code에 들어 있는 것으로 돌리면 들어가요.`);
+if(packed)console.log(L(`압축된 Codex 기록 ${packed}개는 풀지 못해서 빠졌어요. Node.js 22.15 이상이나 VS Code에 들어 있는 것으로 돌리면 들어가요.`,`Could not unpack ${packed} compressed Codex files, so they are not included. Node.js 22.15 or later, or the one inside VS Code, can read them.`));
 let distro;for(const r of rs)distro=traces(r)||distro;
 const Y0=t=>new Date(t).getFullYear()===year;for(const q of Q.values())if(Y0(q[0]))used.add(q[3]||'claude');for(const[k,u]of X)if(k.startsWith(year+'-'))used.add(u);
-console.log('대화 기록 밖의 흔적 찾는 중 (터미널 기록, 사용 통계, 커밋 날짜)');commits(distro);
-const d=total();if(!d.prompts){console.log(year+'년에 보낸 메시지가 없어요.');process.exit(1)}
+console.log(L('대화 기록 밖의 흔적 찾는 중 (터미널 기록, 사용 통계, 커밋 날짜)','Looking for other traces (terminal history, usage stats, commit dates)'));commits(distro);
+const d=total();if(!d.prompts){console.log(L(year+'년에 보낸 메시지가 없어요.','No messages found for '+year+'.'));process.exit(1)}
 const put=(h,id,v)=>h.replace(`"${id}">null<`,()=>`"${id}">`+JSON.stringify(v).replace(/</g,'\\u003c')+'<');
-let html=put(put(TEMPLATE,'gal',GAL),'data',{name:(process.argv[2]||'').slice(0,10),d});
+let html=put(put(put(TEMPLATE,'gal',GAL),'en',EN),'data',{name:(process.argv[2]||'').slice(0,10),d});
 if(GAL&&(GAL.api||GAL.url))html=html.replace("connect-src 'none'",()=>'connect-src '+(GAL.api||GAL.url+'c/'));
 // Codex처럼 작업 폴더 밖에 쓰지 못하게 막힌 곳에서는 지금 폴더에 저장한다
 let out;for(const dir of [path.join(os.homedir(),'Downloads'),os.homedir(),process.cwd()]){if(!fs.existsSync(dir))continue;
- const f=path.join(dir,`${used.size>1?'claude-codex':used.has('codex')?'codex':'claude-code'}-${year}-결산.html`);try{fs.writeFileSync(f,html);out=f;break}catch{}}
-if(!out){console.log('결과 파일을 저장할 곳이 없어요. 파일 쓰기 권한을 허용하고 다시 실행해주세요.');process.exit(1)}
-console.log(`메시지 ${d.prompts}개, ${new Set([...Object.keys(d.days),...Object.keys(d.commits),...d.seen]).size}일 집계 완료\n결과: ${out}`);
+ const f=path.join(dir,`${used.size>1?Object.keys(NAME).filter(u=>used.has(u)).join('-'):used.has('claude')?'claude-code':[...used][0]}-${year}-${L('결산','review')}.html`);try{fs.writeFileSync(f,html);out=f;break}catch{}}
+if(!out){console.log(L('결과 파일을 저장할 곳이 없어요. 파일 쓰기 권한을 허용하고 다시 실행해주세요.','There is nowhere to save the result. Allow writing files and run it again.'));process.exit(1)}
+const days=new Set([...Object.keys(d.days),...Object.keys(d.commits),...d.seen]).size;console.log(L(`메시지 ${d.prompts}개, ${days}일 집계 완료\n결과: ${out}`,`Counted ${d.prompts} messages over ${days} days\nResult: ${out}`));
 if(!process.env.NO_OPEN)try{const w=process.platform==='win32',m=process.platform==='darwin';cp.spawn(w?'explorer.exe':m?'open':'xdg-open',[out],{detached:true,stdio:'ignore'}).on('error',()=>{}).unref()}catch{}

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
+<html lang="ko"{{lang}}><head><meta charset="utf-8">
 <!--CSP-->
-<title>{{name}} 갤러리</title>
-<!--api--><meta name="robots" content="noindex,nofollow"><!--/api--><!--github--><meta name="description" content="Claude Code와 Codex를 쓴 기록으로 내 고양이를 뽑아보세요.">
-<meta property="og:title" content="{{name}}"><meta property="og:description" content="Claude Code와 Codex를 쓴 기록으로 내 고양이를 뽑아보세요."><meta property="og:image" content="{{url}}og.png"><meta property="og:url" content="{{url}}"><meta name="twitter:card" content="summary_large_image"><!--/github-->
+<title data-en="{{name_en}}">{{name}} 갤러리</title>
+<!--api--><meta name="robots" content="noindex,nofollow"><!--/api--><!--github--><meta name="description" content="{{desc}}"><link rel="alternate" hreflang="ko" href="{{url}}"><link rel="alternate" hreflang="en" href="{{url}}en/">
+<meta property="og:title" content="{{og_title}}"><meta property="og:description" content="{{desc}}"><meta property="og:image" content="{{og_image}}"><meta property="og:url" content="{{og_url}}"><meta name="twitter:card" content="summary_large_image"><!--/github-->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 /*FONT*/
@@ -11,7 +11,7 @@
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
 h1,h2,.ty{font-family:"BHS",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:400;line-height:1.12;margin:0}p{margin:0}
-header{background:var(--main);color:var(--dark);padding:clamp(28px,4vw,56px) max(5vw,16px)}header>*,main>*,.in{max-width:1240px;margin-inline:auto}
+header{background:var(--main);color:var(--dark);padding:clamp(28px,4vw,56px) max(5vw,16px);position:relative}#lng{position:absolute;right:max(5vw,16px);top:10px;min-height:44px;padding:10px 4px;box-shadow:none;text-decoration:underline;text-underline-offset:4px}.hero,main>*,.in{max-width:1240px;margin-inline:auto}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(28px,4vw,64px);align-items:center}
 h1{font-size:clamp(56px,8.4vw,112px);line-height:1}h1 small{display:block;font-size:.42em;margin-bottom:.25em}.hero p{font-size:clamp(17px,1.7vw,21px);margin-top:18px;max-width:27em}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}.cta .btn,.cta button{font-size:17px;min-height:52px;padding:14px 22px}
@@ -54,7 +54,7 @@ code{font:inherit;font-weight:700}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}@media(max-width:520px){.cta .btn,.cta button{flex:1 1 100%}#show{gap:8px}#show button:nth-child(n+4){display:none}#book{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}#book span{display:none}#book b{font-size:15px;line-height:1.3;margin-top:6px}.hd select{width:100%}.add{aspect-ratio:auto;padding:28px 16px}}
 @media(max-width:760px){#mk[open]{display:block;overflow-y:auto}#mk>div:first-child{padding:12px 16px}.mk{display:block;padding:16px}.mk>div{display:contents}.op{grid-template-columns:repeat(3,minmax(0,1fr))}#mv{position:sticky;top:8px;z-index:1;width:min(100%,270px);margin-inline:auto;box-shadow:0 0 0 8px var(--bg)}.act button{flex:1 1 100%}}
 </style></head><body>
-<header><div class="hero"><div><h1>{{title}}</h1><!--github--><p>Claude Code와 Codex에 남은 올해 기록을 읽고, 내 습관을 꼭 닮은 고양이를 뽑아줘요.</p><!--/github--><!--api--><p>Claude Code와 Codex를 쓰다 보니 나온 고양이들이에요.</p><!--/api-->
+<header><button id="lng"></button><div class="hero"><div><h1 data-en="{{title_en}}">{{title}}</h1><!--github--><p>Claude Code, Codex, Kiro에 남은 올해 기록을 읽고, 내 습관을 꼭 닮은 고양이를 뽑아줘요.</p><!--/github--><!--api--><p>Claude Code, Codex, Kiro를 쓰다 보니 나온 고양이들이에요.</p><!--/api-->
 <div class="cta"><a class="btn go" href="#how">내 고양이 뽑기</a><button id="mk0">설치 없이 만들어 보기</button></div></div><div id="show"></div></div></header>
 <main><section><div class="hd"><h2 id="cnt">모인 고양이</h2><select id="flt" aria-label="고양이 골라 보기" hidden></select></div><p id="msg" role="status"></p><div id="grid"></div><p id="mr" hidden><button>더 보기</button></p></section>
 <section id="cats"><h2>고양이는 서른여섯 종류</h2><p class="lead">가장 튀는 습관이 내 고양이가 돼요. 마음에 드는 고양이를 누르면 털을 골라 움직이는 그림이나 슬랙 이모지로 받을 수 있어요.</p><div id="book"></div></section>
@@ -69,10 +69,10 @@ code{font:inherit;font-weight:700}
 <ol class="how"><li><b>설치하기</b> <span>처음 한 번만 하면 돼요. 쓰는 쪽에 한 줄씩 넣어주세요.</span>
 <div class="two"><div><h3>Claude Code 대화창에</h3><p class="cmd"><code>/plugin marketplace add {{repo}}</code><button>복사</button></p><p class="cmd"><code>/plugin install year-in-review@{{market}}</code><button>복사</button></p></div>
 <div><h3>Codex는 터미널에</h3><p class="cmd"><code>codex plugin marketplace add {{repo}}</code><button>복사</button></p><p class="cmd"><code>codex plugin add year-in-review@{{market}}</code><button>복사</button></p></div></div></li>
-<li><b>결산 돌리기</b> <span>Claude Code나 Codex를 새로 열고 "연말 결산 해줘"라고 하면 결산 페이지가 열려요.</span><p class="nt">* PC에 남아 있는 기록만 셀 수 있어요. Claude Code는 보관 기간(기본 30일)이 지난 대화를 지우기 때문에, 올해 기록을 다 읽지 못할 수 있어요. 쓴 날은 커밋 날짜 같은 흔적으로 되살려요.</p></li>
+<li><b>결산 돌리기</b> <span>Claude Code나 Codex를 새로 열고 "연말 결산 해줘"라고 하면 결산 페이지가 열려요.</span><p class="nt">* PC에 남아 있는 기록만 셀 수 있어요. Claude Code는 보관 기간(기본 30일)이 지난 대화를 지우기 때문에, 올해 기록을 다 읽지 못할 수 있어요. 쓴 날은 커밋 날짜 같은 흔적으로 되살려요.</p><!--github--><p class="nt">* Kiro만 쓴다면 플러그인 없이 돌리면 돼요. 방법은 아래 GitHub 링크에 있어요.</p><!--/github--></li>
 <!--github--><li><b>올리기</b> <span>결산 페이지에서 <b>갤러리에 올리기</b>를 누르면 값이 채워진 GitHub 화면이 열려요. 맨 아래 초록 버튼을 누르면 몇 분 뒤에 여기 나와요.</span></li></ol>
 <div class="end"><p>기록은 내 PC에서만 세고, 올리기 전에는 아무것도 나가지 않아요. 올리면 GitHub 아이디와 카드에 보이는 내용, 고양이를 정하는 데 쓴 숫자만 공개돼요. 내리려면 올릴 때 만든 GitHub 이슈를 닫으면 돼요.</p>
-<p>등급은 재미로 정한 거라 일을 잘했는지와는 상관없어요. CUSTOM이 붙은 카드는 따로 그려서 만든 한정판이에요. <a href="https://www.igaworks.com/">IGAWorks</a>에서 재미로 만들었고, Anthropic이나 OpenAI의 공식 도구가 아니에요. <a href="https://github.com/{{repo}}">GitHub에서 코드 보기</a></p></div><!--/github-->
+<p><span>등급은 재미로 정한 거라 일을 잘했는지와는 상관없어요. CUSTOM이 붙은 카드는 따로 그려서 만든 한정판이에요.</span> <span><a href="https://www.igaworks.com/">IGAWorks</a>에서 재미로 만들었고, Anthropic, OpenAI, AWS의 공식 도구가 아니에요.</span> <a href="https://github.com/{{repo}}">GitHub에서 코드 보기</a></p></div><!--/github-->
 <!--api--><li><b>올리기</b> <span>결산 페이지에서 <b>갤러리에 올리기</b>를 누르고 닉네임을 넣으면 돼요. 히든 코드를 받았다면 <b>히든 코드가 있어요</b>부터 눌러주세요.</span></li></ol>
 <details><summary>설치가 안 되거나 올리기 버튼이 안 보여요</summary><ul><li><b>저장소를 찾을 수 없다고 나오면</b> 접근 권한이 없는 거예요. {{admin}}에게 깃허브 아이디를 알려주세요.</li><li><b>로그인이나 인증 오류가 나면</b> 터미널에서 <code>gh auth login</code>, <code>gh auth setup-git</code>을 차례로 하고 다시 해보세요.</li><li><b>올리기 버튼이 안 보이면</b> 예전 판이에요. 터미널에서 아래를 넣고, 새로 열어서 결산을 다시 돌려주세요.
 <div class="two"><div><h3>Claude Code</h3><p class="cmd"><code>claude plugin marketplace update {{market}}</code><button>복사</button></p><p class="cmd"><code>claude plugin update year-in-review@{{market}}</code><button>복사</button></p></div><div><h3>Codex</h3><p class="cmd"><code>codex plugin marketplace upgrade {{market}}</code><button>복사</button></p></div></div></li></ul></details>
@@ -84,6 +84,7 @@ code{font:inherit;font-weight:700}
 <div><h3>털</h3><div class="op" id="mc"></div><h3>고양이</h3><div class="op" id="mt"></div><h3>두 가지를 합친 콤보 고양이</h3><div class="op" id="mb"></div></div></div></dialog>
 <script type="application/json" id="gal">null</script>
 <script type="application/json" id="cards">null</script>
+<script type="application/json" id="en">null</script>
 <script>{
 /*SHARED*/
 const calm=matchMedia('(prefers-reduced-motion:reduce)'),on=new Set,ob=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting?on.add(x.target):on.delete(x.target)),{rootMargin:'80px'});
@@ -95,33 +96,33 @@ const say=t=>$('msg').textContent=t,
  move=(el,s,f)=>{el.querySelector('.ct').innerHTML=scene(s,f);if(fxi(s)>11)el.querySelector('.bm').setAttribute('d',beam(bx(fxi(s),f)));const k=s.art&&el.querySelector('[spreadMethod]');if(k){k.setAttribute('x1',f/NF);k.setAttribute('x2',f/NF+1)}};
 function draw(){
  const M=A.filter(x=>!pick||(pick==='*'?x.s.art:kin(x.s)===pick)),L=M.slice(0,lim),n=t=>A.filter(x=>kin(x.s)===t).length,cu=A.filter(x=>x.s.art).length;
- $('flt').hidden=A.length<2;$('flt').innerHTML=[['','모든 고양이',A.length],...(cu?[['*','커스텀',cu]]:[]),...[...Object.keys(TY),...Object.keys(CB)].filter(n).map(t=>[t,info(t)[0],n(t)])].map(([k,l,c])=>`<option value="${k}"${k===pick?' selected':''}>${l} (${c})</option>`).join('');
- $('mr').hidden=M.length<=lim;on.clear();ob.disconnect();keep.forEach(b=>ob.observe(b));$('grid').innerHTML=L.map(x=>{const i=A.indexOf(x);return`<button class="t${x.s.art?' k':''}" data-i="${i}">${full(x,i,0)}</button>`}).join('')+(pick?'':'<a class="t add" href="#how"><canvas width="224" height="166" aria-hidden="true"></canvas><b>다음은 내 고양이</b><span>뽑는 방법 보기</span></a>');
+ $('flt').hidden=A.length<2;$('flt').innerHTML=[['',T('모든 고양이'),A.length],...(cu?[['*',T('커스텀'),cu]]:[]),...[...Object.keys(TY),...Object.keys(CB)].filter(n).map(t=>[t,info(t)[0],n(t)])].map(([k,l,c])=>`<option value="${k}"${k===pick?' selected':''}>${l} (${c})</option>`).join('');
+ $('mr').hidden=M.length<=lim;on.clear();ob.disconnect();keep.forEach(b=>ob.observe(b));$('grid').innerHTML=L.map(x=>{const i=A.indexOf(x);return`<button class="t${x.s.art?' k':''}" data-i="${i}">${full(x,i,0)}</button>`}).join('')+(pick?'':'<a class="t add" href="#how"><canvas width="224" height="166" aria-hidden="true"></canvas><b>'+T('다음은 내 고양이')+'</b><span>'+T('뽑는 방법 보기')+'</span></a>');
  const ad=$('grid').querySelector('.add canvas');if(ad){ad.go=()=>shot(ad.getContext('2d'),'newbie','cheese',f,8);ad.go();ob.observe(ad)}
  [...$('grid').querySelectorAll('button')].forEach((b,i)=>{const s=A[b.dataset.i].s;b.go=()=>move(b,s,(f+i*5)%NF);ob.observe(b)})}
 async function open(){
- say('고양이를 부르고 있어요.');const j=GAL.api?await call('list',{}):JSON.parse($('cards').textContent),arts=Object.fromEntries(j.arts.map(a=>[a.id,unpack(a)]));
+ say(T('고양이를 부르고 있어요.'));const j=GAL.api?await call('list',{}):JSON.parse($('cards').textContent),arts=Object.fromEntries(j.arts.map(a=>[a.id,unpack(a)]));
  A=j.cards.filter(c=>c.card&&Object.hasOwn(TY,c.card.type)&&c.card.tr.every(t=>Object.hasOwn(TY,t))).map(c=>({name:String(c.name),year:+c.card.year,s:fromCard(c.card,c.art?arts[c.art]||null:null),arts:(c.arts||[]).map(a=>arts[a]).filter(Boolean)}));
- $('cnt').textContent=A.length?`모인 고양이 ${N(A.length)}마리`:'아직 모인 고양이가 없어요';say('');draw();
+ $('cnt').textContent=A.length?T`모인 고양이 ${N(A.length)}마리`:T('아직 모인 고양이가 없어요');say('');draw();
  const me=decodeURIComponent(location.hash.slice(1)).toLowerCase(),x=me&&A.find(x=>x.name.toLowerCase()===me);if(x)zoom(x)} // 주소 뒤에 #이름을 붙이면 그 카드가 바로 열린다
-const wear=a=>{big={...big,s:{...big.s,art:a}};$('big').innerHTML=full(big,'b',f);$('em').textContent='슬랙 이모지로 받기';[...$('cu').children].forEach((b,i)=>b.setAttribute('aria-pressed',(big.arts[i]||null)===a))}, // 커스텀이 여러 장이면 크게 본 화면에서 골라 본다
- zoom=x=>{big=x;$('cu').hidden=!x.arts.length;$('cu').innerHTML=x.arts.length?[...x.arts.map(a=>E(a.label)),'원래 카드'].map(l=>`<button>${l}</button>`).join(''):'';wear(x.s.art);const w=$('who');w.hidden=!!GAL.api;w.textContent='@'+x.name;w.href='https://github.com/'+encodeURIComponent(x.name);$('dlg').showModal()};
+const wear=a=>{big={...big,s:{...big.s,art:a}};$('big').innerHTML=full(big,'b',f);$('em').textContent=T('슬랙 이모지로 받기');[...$('cu').children].forEach((b,i)=>b.setAttribute('aria-pressed',(big.arts[i]||null)===a))}, // 커스텀이 여러 장이면 크게 본 화면에서 골라 본다
+ zoom=x=>{big=x;$('cu').hidden=!x.arts.length;$('cu').innerHTML=x.arts.length?[...x.arts.map(a=>E(a.label)),T('원래 카드')].map(l=>`<button>${l}</button>`).join(''):'';wear(x.s.art);const w=$('who');w.hidden=!!GAL.api;w.textContent='@'+x.name;w.href='https://github.com/'+encodeURIComponent(x.name);$('dlg').showModal()};
 $('mr').onclick=e=>{if(e.target.closest('button')){const n=lim;lim+=STEP;draw();$('grid').children[n].focus()}};
 $('flt').onchange=()=>{pick=$('flt').value;lim=STEP-1;draw()};
 $('grid').onclick=e=>{const b=e.target.closest('button.t');if(b)zoom(A[b.dataset.i])};
-document.querySelector('footer').onclick=async e=>{const b=e.target.closest('.cmd button');if(!b)return;const c=b.previousElementSibling;try{await navigator.clipboard.writeText(c.textContent);b.textContent='복사됨';setTimeout(()=>b.textContent='복사',1500)}catch{getSelection().selectAllChildren(c)}};
-$('em').onclick=async()=>{const b=$('em'),x=big;if(!x||b.disabled)return;b.disabled=true;let t='받았어요';try{msave(await emo(x.s,p=>b.textContent=`만들고 있어요 ${p}%`),emoName(x.s))}catch{t='만들지 못했어요. 다시 눌러주세요'}b.textContent=t;b.disabled=false};
+document.querySelector('footer').onclick=async e=>{const b=e.target.closest('.cmd button');if(!b)return;const c=b.previousElementSibling;try{await navigator.clipboard.writeText(c.textContent);b.textContent=T('복사됨');setTimeout(()=>b.textContent=T('복사'),1500)}catch{getSelection().selectAllChildren(c)}};
+$('em').onclick=async()=>{const b=$('em'),x=big;if(!x||b.disabled)return;b.disabled=true;let t=T('받았어요');try{msave(await emo(x.s,p=>b.textContent=T`만들고 있어요 ${p}%`),emoName(x.s))}catch{t=T('만들지 못했어요. 다시 눌러주세요')}b.textContent=t;b.disabled=false};
 $('cu').onclick=e=>{const b=e.target.closest('button');if(b)wear(big.arts[[...$('cu').children].indexOf(b)]||null)};
 $('x').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};$('dlg').onclose=()=>{big=null;$('big').textContent=''};
 // 나만의 고양이 만들기. 고른 그림은 이 브라우저에서 바로 만들고 어디에도 보내지 않는다
-const mk={t:'newbie',c:'cheese',busy:0},fur=c=>COAT[c].n.replace('고양이','털'),ms=t=>$('ms').textContent=t,
+const mk={t:'newbie',c:'cheese',busy:0},fur=c=>KO?COAT[c].n.replace('고양이','털'):COAT[c].n,ms=t=>$('ms').textContent=t,
  mview=()=>shot($('mv').getContext('2d'),mk.t,mk.c,f,20),
  slow=(q,one,ok=()=>1)=>(function go(){const e=performance.now()+8;while(q.length&&performance.now()<e)one(q.shift());if(q.length&&ok())requestAnimationFrame(go)})(), // 화면이 멈추지 않게 조금씩 그린다
  mthumb=()=>{const n=mk.n=(mk.n||0)+1;slow([...document.querySelectorAll('#mt canvas,#mb canvas')],v=>shot(v.getContext('2d'),v.parentNode.dataset.t,mk.c,0,5),()=>n===mk.n)},
  mset=(t,c)=>{const nc=c!==mk.c,nt=t!==mk.t;mk.t=t;mk.c=c;document.querySelectorAll('.op button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t||b.dataset.c===c));
   const l=info(t)[0]+', '+fur(c);$('mn').textContent=l;$('mw').textContent=info(t)[1];$('mv').setAttribute('aria-label',l);ms('');mview();if(nc)mthumb();if(nt)document.querySelectorAll('#mc canvas').forEach(v=>shot(v.getContext('2d'),t,v.parentNode.dataset.c,0,5))},
  msave=(b,n)=>{const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4)};
-const maker=(t=mk.t)=>{if(!$('mt').children.length){const b=(k,v,n)=>`<button data-${k}="${v}"><canvas width="140" height="103" aria-hidden="true"></canvas>${n}</button>`,nm=t=>b('t',t,info(t)[0].replace(' 고양이',''));
+const maker=(t=mk.t)=>{if(!$('mt').children.length){const b=(k,v,n)=>`<button data-${k}="${v}"><canvas width="140" height="103" aria-hidden="true"></canvas>${n}</button>`,nm=t=>b('t',t,bare(info(t)[0]));
   $('mc').innerHTML=Object.keys(COAT).map(c=>b('c',c,fur(c))).join('');$('mt').innerHTML=Object.keys(TY).map(nm).join('');$('mb').innerHTML=Object.keys(CB).map(nm).join('');mk.c='';mk.t='';mset(t,'cheese')}else mset(t,mk.c);
  $('mk').showModal()};
 $('mk0').onclick=()=>maker();$('book').onclick=$('show').onclick=e=>{const b=e.target.closest('button');if(b)maker(b.dataset.t)};
@@ -131,22 +132,23 @@ $('mk').onclick=async e=>{if(e.target===$('mk'))return $('mk').close();const b=e
  const o=b.dataset.o,{t,c}=mk;if(!o||mk.busy)return;
  if(o==='any'){const p=(l,x)=>{l=l.filter(k=>k!==x);return l[Math.floor(Math.random()*l.length)]};return mset(p([...Object.keys(TY),...Object.keys(CB)],t),p(Object.keys(COAT),c))}
  mk.busy=1;const nm=`cat-${t}-${c}`;try{
-  if(o==='png'){const g=ctx(1120,828);shot(g,t,c,0,40);msave(await new Promise((k,n)=>g.canvas.toBlob(x=>x?k(x):n())),nm+'.png');ms('저장했어요.')}
+  if(o==='png'){const g=ctx(1120,828);shot(g,t,c,0,40);msave(await new Promise((k,n)=>g.canvas.toBlob(x=>x?k(x):n())),nm+'.png');ms(T('저장했어요.'))}
   else{const em=o==='emo',[w,h,s]=em?[128,128,EM]:[560,414,20],g=ctx(w,h);
-   msave(await gif(w,h,async f=>{await new Promise(k=>setTimeout(k));shot(g,t,c,f,s,em);return g.getImageData(0,0,w,h).data},p=>ms(`만들고 있어요. ${p}%`)),nm+(em?'-emoji':'')+'.gif');
-   ms(em?'저장했어요. 슬랙 이모지 창에서 이모지 추가를 눌러 올리면 돼요.':'저장했어요. 슬랙 대화창에 끌어다 놓으면 움직여요.')}}catch{ms('만들지 못했어요. 다시 눌러주세요.')}mk.busy=0};
+   msave(await gif(w,h,async f=>{await new Promise(k=>setTimeout(k));shot(g,t,c,f,s,em);return g.getImageData(0,0,w,h).data},p=>ms(T`만들고 있어요. ${p}%`)),nm+(em?'-emoji':'')+'.gif');
+   ms(em?T('저장했어요. 슬랙 이모지 창에서 이모지 추가를 눌러 올리면 돼요.'):T('저장했어요. 슬랙 대화창에 끌어다 놓으면 움직여요.'))}}catch{ms(T('만들지 못했어요. 다시 눌러주세요.'))}mk.busy=0};
+speak(l=>{const p=location.pathname.replace(/(en\/)?(index\.html)?$/,(m,e,i)=>(l==='en'?'en/':'')+(i||''));p===location.pathname?location.reload():location.href=p+location.hash});
 // 첫 화면의 움직이는 고양이와 서른여섯 종류. 어두운 장면에는 까만 털을 쓰지 않는다
 const ALL=[...Object.keys(TY),...Object.keys(CB)],furs=Object.keys(COAT),tile=(id,l,w,h,x)=>{$(id).innerHTML=l.map(([t,c])=>`<button data-t="${t}" data-c="${c}" aria-label="${info(t)[0]}"><canvas width="${w}" height="${h}" aria-hidden="true"></canvas>${x(t)}</button>`).join('');return[...$(id).querySelectorAll('button')]},
  dot=(b,s,k)=>shot(b.querySelector('canvas').getContext('2d'),b.dataset.t,b.dataset.c,k,s);
 tile('show',[['rocket','white'],['farm','tabby'],['hacker','cheese'],['diver','tux'],['master','calico'],['doctor','siam']],280,207,()=>'').forEach((b,i)=>{b.go=()=>dot(b,10,(f+i*4)%NF);b.go();ob.observe(b);keep.push(b)});
 slow(tile('book',ALL.map((t,i)=>{const c=furs[i*3%8];return[t,DIM.includes(t)&&COAT[c].dark?'cheese':c]}),224,166,t=>`<b>${info(t)[0]}</b><span>${info(t)[1]}</span>`),b=>{dot(b,8,0);b.onpointerenter=b.onfocus=()=>{b.go=()=>dot(b,8,f);on.add(b)};b.onpointerleave=b.onblur=()=>on.delete(b)});
 // 등급과 고양이 기준. 숫자는 계산에 쓰는 값(SC, TY, CB)에서 그대로 가져온다
-const c=n=>v=>N(v)+n,RULE={streak:['가장 길게 이어서 쓴 날',c('일')],night:['밤 10시~새벽 4시에 보낸 메시지',P],early:['새벽 5시~아침 9시에 보낸 메시지',P],lunch:['낮 12시~1시에 보낸 메시지',P],off:['오후 5~7시에 보낸 메시지',P],weekend:['주말에 보낸 메시지',P],multi:['메시지를 20개 이상 보낸 프로젝트 수',c('개')],focus:['한 프로젝트에 몰린 메시지',P],burst:['하루 평균과 비교한 최고 기록',c('배')],chat:['쓴 날 하루 평균 메시지',c('개')],research:['도구 실행 중 파일 읽기와 웹 조사',P],terminal:['도구 실행 중 명령 실행',P],craft:['도구 실행 중 파일 쓰기와 수정',P],link:['도구 실행 중 외부 서비스 연결',P],lead:['메시지 100개에 에이전트를 부른 횟수',v=>N(v*100)+'번'],surf:['도구 실행 중 웹 조사',P],marathon:['대화 하나의 평균 메시지',c('개')],commit:['하루 평균 커밋',c('개')],monday:['월요일에 보낸 메시지',P],writer:['메시지 하나에 받은 글(토큰)',N],gap:['가장 길게 쉰 날',c('일')],duo:['Claude Code와 Codex 중 덜 쓴 쪽의 메시지',P],mix:['가장 많이 쓴 모델 말고 다른 모델이 쓴 글',P]};
-{const nm=t=>info(t)[0].replace(' 고양이',''),K=Object.keys(RULE),h=Math.ceil(K.length/2),row=t=>`<tr><td><b>${nm(t)}</b><span>${RULE[t][0]}</span><td>${RULE[t][1](TY[t][2].a)}<td>${RULE[t][1](TY[t][2].b)}`;
- $('rs').innerHTML=SC.map(([n,m,,u,a,b])=>`<tr><td><b>${n}</b><td>${m}점<td>${a?N(a)+u(a).replace(/[\d.,]+/,'')+(a>1?' 이하':''):'0일'}<td>${N(b)+u(b).replace(/[\d.,]+/,'')} 이상`).join('');
- $('rg').innerHTML=GR.map((g,i)=>`<li>${gem(g,`style="background:${g[2]}"`)}<b>${g[0]}</b><span>${+(i*18.75).toFixed(2)}점부터</span>`).join('');
- $('rt').innerHTML=[K.slice(0,h),K.slice(h)].map(l=>`<table><thead><tr><th>고양이와 습관<th>시작 값<th>튀는 값</thead><tbody>${l.map(row).join('')}</tbody></table>`).join('');
+const at=(u,x)=>u(x).replace(/[\d.,]+/,N(x)),c=k=>v=>T(k,N(v)),RULE={streak:[T('가장 길게 이어서 쓴 날'),c('{0}일')],night:[T('밤 10시~새벽 4시에 보낸 메시지'),P],early:[T('새벽 5시~아침 9시에 보낸 메시지'),P],lunch:[T('낮 12시~1시에 보낸 메시지'),P],off:[T('오후 5~7시에 보낸 메시지'),P],weekend:[T('주말에 보낸 메시지'),P],multi:[T('메시지를 20개 이상 보낸 프로젝트 수'),c('{0}개')],focus:[T('한 프로젝트에 몰린 메시지'),P],burst:[T('하루 평균과 비교한 최고 기록'),c('{0}배')],chat:[T('쓴 날 하루 평균 메시지'),c('{0}개')],research:[T('도구 실행 중 파일 읽기와 웹 조사'),P],terminal:[T('도구 실행 중 명령 실행'),P],craft:[T('도구 실행 중 파일 쓰기와 수정'),P],link:[T('도구 실행 중 외부 서비스 연결'),P],lead:[T('메시지 100개에 에이전트를 부른 횟수'),v=>T('{0}번',N(v*100))],surf:[T('도구 실행 중 웹 조사'),P],marathon:[T('대화 하나의 평균 메시지'),c('{0}개')],commit:[T('하루 평균 커밋'),c('{0}개')],monday:[T('월요일에 보낸 메시지'),P],writer:[T('메시지 하나에 받은 글(토큰)'),N],gap:[T('가장 길게 쉰 날'),c('{0}일')],duo:[T('가장 많이 쓴 AI 말고 다른 AI에 보낸 메시지'),P],mix:[T('가장 많이 쓴 모델 말고 다른 모델이 쓴 글'),P]};
+{const nm=t=>bare(info(t)[0]),K=Object.keys(RULE),h=Math.ceil(K.length/2),row=t=>`<tr><td><b>${nm(t)}</b><span>${RULE[t][0]}</span><td>${RULE[t][1](TY[t][2].a)}<td>${RULE[t][1](TY[t][2].b)}`;
+ $('rs').innerHTML=SC.map(([n,m,,u,a,b])=>`<tr><td><b>${n}</b><td>${T('{0}점',m)}<td>${a>1?T('{0} 이하',at(u,a)):a?at(u,a):T('{0}일',0)}<td>${T('{0} 이상',at(u,b))}`).join('');
+ $('rg').innerHTML=GR.map((g,i)=>`<li>${gem(g,`style="background:${g[2]}"`)}<b>${g[0]}</b><span>${T('{0}점부터',+(i*18.75).toFixed(2))}</span>`).join('');
+ $('rt').innerHTML=[K.slice(0,h),K.slice(h)].map(l=>`<table><thead><tr><th>${T('고양이와 습관')}<th>${T('시작 값')}<th>${T('튀는 값')}</thead><tbody>${l.map(row).join('')}</tbody></table>`).join('');
  $('rc').innerHTML=Object.keys(CB).map(k=>`<li><b>${nm(k)}</b><span>${CB[k][0].map(nm).join(' + ')}</span>`).join('')}
 setInterval(()=>{if(calm.matches||document.hidden)return;f=(f+1)%NF;if($('mk').open)mview();else if(big)move($('big'),big.s,f);else on.forEach(v=>v.go())},100);
-open().catch(x=>{say(x.message+' ');const b=document.createElement('button');b.textContent='다시 불러오기';b.onclick=()=>location.reload();$('msg').append(b)});
+open().catch(x=>{say(x.message+' ');const b=document.createElement('button');b.textContent=T('다시 불러오기');b.onclick=()=>location.reload();$('msg').append(b)});
 }</script></body></html>

@@ -1,6 +1,8 @@
 # 2026 개발자 고양이
 
-Claude Code와 Codex를 쓴 기록으로 내 고양이를 뽑는 연말 결산이에요.
+[English](README.en.md)
+
+Claude Code, Codex, Kiro를 쓴 기록으로 내 고양이를 뽑는 연말 결산이에요.
 
 ![움직이는 고양이 카드 여섯 장](site/og.gif)
 
@@ -26,7 +28,7 @@ codex plugin marketplace add IGAWorksDev/dev-cats
 codex plugin add year-in-review@dev-cats
 ```
 
-새로 열고 "연말 결산 해줘"라고 하면 결산 페이지가 브라우저로 열려요. 플러그인 없이 돌려도 돼요.
+새로 열고 "연말 결산 해줘"라고 하면 결산 페이지가 브라우저로 열려요. 플러그인 없이 돌려도 돼요. Kiro만 쓴다면 이 방법으로 돌리면 돼요.
 
 ```
 git clone https://github.com/IGAWorksDev/dev-cats
@@ -35,7 +37,7 @@ node dev-cats/plugins/year-in-review/skills/year-in-review/scripts/year-in-revie
 
 ## 무엇을 읽고 무엇이 나가나요
 
-- **읽는 것**: 내 PC의 `~/.claude`와 `~/.codex`에 남은 기록, 작업한 폴더의 깃 커밋 날짜예요. 읽기만 하고 고치지 않아요.
+- **읽는 것**: 내 PC의 `~/.claude`, `~/.codex`, `~/.kiro`와 Kiro CLI 데이터 폴더에 남은 기록, 작업한 폴더의 깃 커밋 날짜예요. 읽기만 하고 고치지 않아요.
 - **만드는 것**: 다운로드 폴더에 HTML 파일 하나를 만들어요. 날짜별 개수, 모델, 도구 종류만 들어가고 대화 내용, 커밋 제목, 프로젝트 이름은 넣지 않아요.
 - **나가는 것**: 없어요. 결산 페이지는 인터넷 연결이 막혀 있고, 갤러리에 올릴 때만 카드 값이 채워진 GitHub 화면이 열려요. 히든 코드를 넣으면 갤러리에서 잠긴 그림을 받아 와 내 PC에서 열어요. 코드는 보내지 않아요.
 - **결산 링크**: **결산 링크 복사**를 누르면 결산 페이지의 숫자를 주소의 `#` 뒤에 담은 링크가 복사돼요. 받은 사람 브라우저가 그 숫자로 바로 그리고, 서버로 보내거나 저장하지 않아요. 그래서 한번 보낸 링크는 취소할 수 없어요.
@@ -52,6 +54,10 @@ node dev-cats/plugins/year-in-review/skills/year-in-review/scripts/year-in-revie
 
 **숫자가 생각보다 적어요.** Claude Code는 30일 넘게 쓰지 않은 대화를 지워요. 쓴 날은 커밋 날짜 같은 흔적으로 되살리지만, 메시지와 토큰은 남은 대화만 세요. Claude Code에 "기록 보관 기간(cleanupPeriodDays)을 400일로 늘려줘"라고 해두면 내년에는 1년 치가 나와요.
 
+**Kiro를 쓰는데 토큰이 안 나와요.** Kiro는 기록에 토큰을 남기지 않아서 메시지와 도구 실행만 세요. Kiro CLI의 예전 대화까지 읽으려면 Node.js 22.13 이상이 필요해요.
+
+**영어로 볼 수 있어요?** 브라우저 언어가 한국어가 아니면 영어로 나오고, 오른쪽 위 버튼으로 바꿀 수 있어요. 영어 갤러리 주소는 [dev-cats/en](https://igaworksdev.github.io/dev-cats/en/)이에요. 영어 문구는 [en.json](plugins/year-in-review/skills/year-in-review/scripts/en.json)에 모여 있어요.
+
 **고양이와 등급은 어떻게 정해요?** 습관마다 점수를 매겨 가장 튀는 쪽이 내 고양이가 돼요. 기준은 [template.html](plugins/year-in-review/skills/year-in-review/scripts/template.html)의 `TY`와 `SC`에 있어요. 재미로 정한 거라 일을 잘했는지와는 상관없어요.
 
 **우리 팀 갤러리를 따로 만들 수 있어요?** 이 저장소를 포크해서 [gallery.json](plugins/year-in-review/skills/year-in-review/scripts/gallery.json)의 주소를 바꾸고, `card`와 `posted` 라벨을 만들고, 포크에서 이슈와 Actions, GitHub Pages(GitHub Actions 방식)를 켜면 돼요.
@@ -60,4 +66,4 @@ node dev-cats/plugins/year-in-review/skills/year-in-review/scripts/year-in-revie
 
 코드는 [MIT](LICENSE)예요. 글꼴은 [Black Han Sans](https://fonts.google.com/specimen/Black+Han+Sans)이고 [SIL Open Font License 1.1](licenses/BlackHanSans-OFL.txt)을 따라요.
 
-IGAWorks에서 재미로 만들었어요. Anthropic이나 OpenAI의 공식 도구가 아니에요.
+IGAWorks에서 재미로 만들었어요. Anthropic, OpenAI, AWS의 공식 도구가 아니에요.

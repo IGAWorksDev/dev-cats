@@ -36,16 +36,17 @@ export function person(code) { const c = code.toUpperCase().replace(/[^0-9A-Z]/g
 
 // 열려 있는 이슈가 곧 갤러리 목록이다. 닫힌 이슈는 커스텀의 주인을 알아볼 때만 본다. 한 사람에 가장 새것 한 장만 남기고, 예전 것과 읽을 수 없는 것은 따로 돌려준다
 export function sort(issues) {
-  const cards = [], old = [], broken = [], seen = new Set, owner = {};
+  const cards = [], old = [], broken = [], en = [], seen = new Set, owner = {};
   // art-번호 라벨은 처음 올라간 이슈에 이 저장소만 붙일 수 있다. 그 이슈를 쓴 사람이 주인이다
   for (const i of issues) for (const l of i.labels) { const id = l.name.match(/^art-([0-9a-f]{10})$/)?.[1]; if (id) owner[id] = i.user?.login }
   for (const i of [...issues].sort((a, b) => b.number - a.number)) {
     if (i.state === 'closed' || i.pull_request || i.user?.type !== 'User') continue;
+    if (/^### Card values/m.test(i.body || '')) en.push(i.number); // 영어 화면에서 올린 이슈에는 영어로 답한다
     let card, art; try { const j = JSON.parse((i.body || '').slice(0, 4000).match(/\{[^]*\}/)[0]); card = clean(j); art = ART(j.art) } catch { broken.push(i.number); continue }
     if (seen.has(i.user.login)) { old.push(i.number); continue }
     seen.add(i.user.login); cards.push({ name: i.user.login, card, at: Date.parse(i.created_at), number: i.number, art, told: i.labels.some(l => l.name === 'posted') });
   }
-  return { cards, old, broken, owner };
+  return { cards, old, broken, owner, en };
 }
 
 // 커스텀 그림을 카드에 붙인다. 본인이 골라 올린 잠긴 그림이 맨 앞이고, people 에 적힌 그림이 뒤에 붙는다
