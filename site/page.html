@@ -22,6 +22,7 @@ main{padding:clamp(40px,5vw,64px) max(5vw,16px)}main section+section{margin-top:
 button,.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font:700 16px/1.2 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;min-height:44px;padding:10px 16px;border:0;border-radius:8px;background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor;cursor:pointer}
 button[aria-pressed=true],.go{background:var(--dark);color:#fff;box-shadow:none}@media(prefers-color-scheme:dark){button[aria-pressed=true]{background:var(--yellow);color:var(--dark)}}
 :focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+#grid .url{display:none}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:clamp(20px,2.4vw,32px)}
 .t{display:block;width:100%;min-height:0;padding:0;font-weight:400;background:none;border-radius:5.5%/3.67%;box-shadow:none;transition:transform .15s}.t>svg{display:block;width:100%}.t:hover{transform:translateY(-4px)}
 .add{display:grid;place-content:center;justify-items:center;gap:10px;aspect-ratio:2/3;text-align:center;text-decoration:none;color:inherit;border:3px dashed color-mix(in srgb,currentColor 38%,transparent)}.add canvas{width:150px;border-radius:10px;image-rendering:pixelated;margin-bottom:8px}.add b{font-size:20px}.add span{font-size:16px;text-decoration:underline;text-underline-offset:4px}
@@ -59,7 +60,7 @@ code{font:inherit;font-weight:700}
 <li><b>결산 돌리기</b> <span>클로드코드나 Codex를 새로 열고 "연말 결산 해줘"라고 하면 결산 페이지가 열려요.</span></li>
 <!--github--><li><b>올리기</b> <span>결산 페이지에서 <b>갤러리에 올리기</b>를 누르면 값이 채워진 GitHub 화면이 열려요. 맨 아래 초록 버튼을 누르면 몇 분 뒤에 여기 나와요.</span></li></ol>
 <div class="end"><p>기록은 내 PC에서만 세고, 올리기 전에는 아무것도 나가지 않아요. 올리면 GitHub 아이디와 카드에 보이는 내용, 고양이를 정하는 데 쓴 숫자만 공개돼요. 내리려면 올릴 때 만든 GitHub 이슈를 닫으면 돼요.</p>
-<p>등급은 재미로 정한 거라 일을 잘했는지와는 상관없어요. IGAWorks에서 재미로 만들었고, Anthropic이나 OpenAI의 공식 도구가 아니에요. <a href="https://github.com/{{repo}}">GitHub에서 코드 보기</a></p></div><!--/github-->
+<p>등급은 재미로 정한 거라 일을 잘했는지와는 상관없어요. <a href="https://www.igaworks.com/">IGAWorks</a>에서 재미로 만들었고, Anthropic이나 OpenAI의 공식 도구가 아니에요. <a href="https://github.com/{{repo}}">GitHub에서 코드 보기</a></p></div><!--/github-->
 <!--api--><li><b>올리기</b> <span>결산 페이지에서 <b>갤러리에 올리기</b>를 누르고 닉네임을 넣으면 돼요. 히든 코드를 받았다면 <b>히든 코드가 있어요</b>부터 눌러주세요.</span></li></ol>
 <details><summary>설치가 안 되거나 올리기 버튼이 안 보여요</summary><ul><li><b>저장소를 찾을 수 없다고 나오면</b> 접근 권한이 없는 거예요. {{admin}}에게 깃허브 아이디를 알려주세요.</li><li><b>로그인이나 인증 오류가 나면</b> 터미널에서 <code>gh auth login</code>, <code>gh auth setup-git</code>을 차례로 하고 다시 해보세요.</li><li><b>올리기 버튼이 안 보이면</b> 예전 판이에요. 터미널에서 아래를 넣고, 새로 열어서 결산을 다시 돌려주세요.
 <div class="two"><div><h3>클로드코드</h3><p class="cmd"><code>claude plugin marketplace update {{market}}</code><button>복사</button></p><p class="cmd"><code>claude plugin update year-in-review@{{market}}</code><button>복사</button></p></div><div><h3>Codex</h3><p class="cmd"><code>codex plugin marketplace upgrade {{market}}</code><button>복사</button></p></div></div></li></ul></details>
