@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<!-- 바깥 연결을 모두 막는다. gallery.json 에 api 를 적으면 그 주소만 열리고, 그곳도 버튼을 누를 때만 연결한다 -->
+<!-- 바깥 연결을 모두 막는다. 갤러리 주소가 있으면 그곳의 잠긴 커스텀 폴더(c/)만 열리고, 히든 코드를 넣을 때만 연결한다. api 를 쓰는 갤러리는 그 주소만 열린다 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';font-src data:;img-src data: blob:;connect-src 'none';form-action 'none';base-uri 'none'">
 <title>AI 코딩 결산</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -719,7 +719,7 @@ const tip=$('tip');document.addEventListener('pointermove',e=>{const t=e.target.
 
 // 결산 링크. 숫자를 줄여서 주소의 # 뒤에 통째로 담는다. # 뒤는 서버로 가지 않고, 받은 사람 브라우저가 바로 그린다
 const TL=['명령 실행','파일 읽기·검색','파일 쓰기·수정','웹 조사','외부 서비스 연결','에이전트에 맡김','기타'],UA=['claude','codex'],SUM=['prompts','responses','out','cache','sessions','busy','top'],bad=()=>{throw Error('bad link')},
- pipe=async(b,T)=>{const r=new Blob([b]).stream().pipeThrough(new T('deflate-raw')).getReader(),a=[];for(let n=0;;){const{done,value}=await r.read();if(done)break;if((n+=value.length)>1e5){r.cancel();bad()}a.push(value)}return new Uint8Array(await new Blob(a).arrayBuffer())},
+ pipe=async(b,T,m=1e5)=>{const r=new Blob([b]).stream().pipeThrough(new T('deflate-raw')).getReader(),a=[];for(let n=0;;){const{done,value}=await r.read();if(done)break;if((n+=value.length)>m){r.cancel();bad()}a.push(value)}return new Uint8Array(await new Blob(a).arrayBuffer())},
  pack=async(d,n)=>{const at=k=>Math.round((Date.parse(k)-Date.parse(d.year+'-01-01'))/864e5),gaps=l=>{let p=0;return l.sort((a,b)=>a[0]-b[0]).flatMap(([i,...v])=>{const g=i-p;p=i;return[g,...v]})},tl=TL.map(()=>0);
   for(const[t,v]of d.tools)tl[TL.includes(t)?TL.indexOf(t):6]+=v;
   const days=o=>gaps(Object.entries(o).map(([k,v])=>[at(k),v])),o=[1,d.year,n,days(d.days),days(d.commits),gaps(d.seen.map(k=>[at(k)])),d.hours,d.dow,SUM.map(k=>d[k]),UA.map(u=>d.by&&u in d.by?d.by[u]:-1),d.models.slice(0,20).flat(),tl];
@@ -736,26 +736,32 @@ const TL=['명령 실행','파일 읽기·검색','파일 쓰기·수정','웹 �
 const start=pre=>{nm=pre.name;show(pre.d);
 // 갤러리. 버튼을 누르기 전에는 아무것도 보내지 않는다. 이 브라우저에만 기억해 둔다
 const GH=!GAL.api&&GAL.repo&&'https://github.com/'+GAL.repo+'/issues';
-let watch=()=>{},mem={};const KEY='year-in-review',keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch{}};
+let watch=()=>{},mem={};const KEY=GH?'dev-cats':'year-in-review',keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch{}};
 {try{mem=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
  if(!/^[0-9a-f]{64}$/.test(mem.token||''))mem.token=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('');
+ // 공개 갤러리의 커스텀은 한 장씩 따로 잠겨 있다. 코드로 내 목록을 열고, 거기 적힌 열쇠로 그림을 연다. 코드는 어디에도 보내지 않는다
+ const lost=()=>{throw Error('커스텀을 받지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요.')},take=p=>fetch(GAL.url+'c/'+p,{cache:'no-cache',referrerPolicy:'no-referrer'}).then(r=>r.ok?r:lost(),lost),b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),
+  sha=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),unseal=async(k,b)=>new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},await crypto.subtle.importKey('raw',k,'AES-GCM',false,['decrypt']),b.slice(12))),txt=b=>JSON.parse(new TextDecoder().decode(b)),
+  uncode=async code=>{const c=code.toUpperCase().replace(/[^0-9A-Z]/g,''),tag=[...await sha('tag:'+c)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,20),all=await(await take('index.json')).json();if(!Object.hasOwn(all,tag))throw Error('코드가 맞지 않아요. 받은 그대로 넣어주세요.');
+   const[name,...l]=txt(await unseal(await sha('key:'+c),b64(all[tag])));return{name,arts:await Promise.all(l.map(async([id,key])=>({...txt(await pipe(await unseal(b64(key),new Uint8Array(await(await take(id+'.bin')).arrayBuffer())),DecompressionStream,2e6)),id,key})))}},
+  custom=code=>GH?uncode(code):call('custom',{code});
  let arts=[];const load=()=>{try{arts=(mem.arts||[]).map(unpack)}catch{arts=[];mem.arts=null}},
  wear=id=>{S.art=arts.find(a=>a.id===id)||null;mem.pick=S.art?id:'';$('card').innerHTML=card(S,nm,D.year);watch();keep();
   $('pick').hidden=!arts.length;$('pick').innerHTML=[['','원래 카드'],...arts.map(a=>[a.id,a.label])].map(([i,l])=>`<button type="button" data-id="${E(i)}" aria-pressed="${i===mem.pick}">${E(l)}</button>`).join('');form()},
  form=()=>{const c=!!mem.code&&arts.length;$('uf').querySelectorAll('.nc').forEach(l=>{l.hidden=c;l.firstElementChild.disabled=c});$('who').hidden=!c;$('who').textContent=c?`${mem.who}님의 ${S.art?'커스텀 카드':'원래 카드'}가 올라가요.`:'';$('hc').textContent=c?'커스텀 새로 받기':'히든 코드가 있어요';$('aft').hidden=!mem.up;$('wall').href=GAL.url},
  busy=async(f,go)=>{const b=f.querySelector?f.querySelector('button:not([type])')||f:f;if(b.disabled)return;b.disabled=true;try{await go()}catch(e){say(e.message)}b.disabled=false};
- $('hc').hidden=!GAL.api;$('gh').hidden=!GH;$('ln').hidden=!GH||!window.CompressionStream;if(GH){$('nick').parentNode.remove();$('go').textContent='GitHub에서 올리기'}
- $('fine').textContent=GH?'GitHub 아이디와 카드에 보이는 내용, 고양이를 정하는 데 쓴 숫자만 올라가고 누구나 볼 수 있어요. 한 사람에 한 장이고, 다시 올리면 새 카드로 바뀌어요.':'닉네임과 카드에 보이는 내용, 고양이를 정하는 데 쓴 숫자만 올라가요. 갤러리는 링크가 있으면 누구나 볼 수 있어요. 한 사람에 한 장이고, 다시 올리면 새 카드로 바뀌어요.';
+ $('hc').hidden=!GAL.api&&!(GH&&window.DecompressionStream&&crypto.subtle);$('gh').hidden=!GH;$('ln').hidden=!GH||!window.CompressionStream;if(GH){$('nick').parentNode.remove();$('go').textContent='GitHub에서 올리기'}
+ $('fine').textContent=GH?'GitHub 아이디와 카드에 보이는 내용, 고양이를 정하는 데 쓴 숫자만 올라가고 누구나 볼 수 있어요. 한 사람에 한 장이고, 다시 올리면 새 카드로 바뀌어요. 커스텀은 지금 고른 한 장만 공개돼요.':'닉네임과 카드에 보이는 내용, 고양이를 정하는 데 쓴 숫자만 올라가요. 갤러리는 링크가 있으면 누구나 볼 수 있어요. 한 사람에 한 장이고, 다시 올리면 새 카드로 바뀌어요.';
  if(!GH)$('nick').value=mem.name||nm||'';delete mem.pass;load();wear(mem.pick||'');
  $('up').onclick=()=>{$('uf').hidden=!$('uf').hidden;$('cf').hidden=$('lf').hidden=true;form()};
  $('ln').onclick=()=>{$('lf').hidden=!$('lf').hidden;$('uf').hidden=$('cf').hidden=true;if(!$('lf').hidden){$('lnm').value=mem.name||nm||'';$('lnm').focus()}};
  // 글자에 링크를 걸어서 복사한다. 주소만 받는 곳에는 주소가 붙는다
  $('lf').onsubmit=async e=>{e.preventDefault();const n=$('lnm').value.trim().replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,10),url=pack(pre.d,n).then(h=>GAL.url+'r/#'+h),bl=(t,f)=>url.then(u=>new Blob([f(u)],{type:t}));mem.name=n;keep();
   try{await navigator.clipboard.write([new ClipboardItem({'text/html':bl('text/html',u=>`<a href="${u}">${E(n?n+'의':'나의')} ${D.year} AI 코딩 결산</a>`),'text/plain':bl('text/plain',u=>u)})]);say('링크를 복사했어요. 슬랙에 붙여넣으면 돼요.')}
-  catch{$('lo').hidden=false;$('lu').value=await url;$('lu').select();say('')}};$('hc').onclick=e=>{if(mem.code&&arts.length)return busy(e.target,async()=>{say('새 그림이 있는지 보고 있어요.');const n=arts.length,j=await call('custom',{code:mem.code});Object.assign(mem,{who:j.name,arts:j.arts});load();wear(arts.some(a=>a.id===mem.pick)?mem.pick:'');say(arts.length>n?`커스텀 카드 ${arts.length-n}장을 새로 받았어요.`:'이미 다 받았어요.')});$('cf').hidden=!$('cf').hidden;$('uf').hidden=true;if(!$('cf').hidden)$('code').focus()};
+  catch{$('lo').hidden=false;$('lu').value=await url;$('lu').select();say('')}};$('hc').onclick=e=>{if(mem.code&&arts.length)return busy(e.target,async()=>{say('새 그림이 있는지 보고 있어요.');const n=arts.length,j=await custom(mem.code);Object.assign(mem,{who:j.name,arts:j.arts});load();wear(arts.some(a=>a.id===mem.pick)?mem.pick:'');say(arts.length>n?`커스텀 카드 ${arts.length-n}장을 새로 받았어요.`:'이미 다 받았어요.')});$('cf').hidden=!$('cf').hidden;$('uf').hidden=true;if(!$('cf').hidden)$('code').focus()};
  $('pick').onclick=e=>{const b=e.target.closest('button');if(b){const i=b.dataset.id;wear(i);[...$('pick').children].find(x=>x.dataset.id===i).focus()}};
- $('cf').onsubmit=e=>{e.preventDefault();busy(e.target,async()=>{const c=$('code').value.trim();say('코드를 확인하고 있어요.');const j=await call('custom',{code:c});Object.assign(mem,{code:c,who:j.name,arts:j.arts});load();if(!arts.length)throw Error('커스텀 카드를 열지 못했어요.');$('cf').hidden=true;wear(arts[0].id);say(`${j.name}님 커스텀 카드가 열렸어요.`)})};
- $('uf').onsubmit=e=>{e.preventDefault();if(GH){open(GH+'/new?template=card.yml&card='+encodeURIComponent(JSON.stringify(toCard(S,D.year))),'_blank','noopener');mem.up=1;$('uf').hidden=true;form();keep();return say('GitHub 화면을 열었어요. 거기서 초록 버튼을 누르면 끝이에요.')}
+ $('cf').onsubmit=e=>{e.preventDefault();busy(e.target,async()=>{const c=$('code').value.trim();say('코드를 확인하고 있어요.');const j=await custom(c);Object.assign(mem,{code:c,who:j.name,arts:j.arts});load();if(!arts.length)throw Error('커스텀 카드를 열지 못했어요.');$('cf').hidden=true;wear(arts[0].id);say(`${j.name}님 커스텀 카드가 열렸어요.`)})};
+ $('uf').onsubmit=e=>{e.preventDefault();if(GH){open(GH+'/new?template=card.yml&card='+encodeURIComponent(JSON.stringify({...toCard(S,D.year),...(S.art&&{art:[S.art.id,mem.arts.find(a=>a.id===S.art.id).key]})})),'_blank','noopener');mem.up=1;$('uf').hidden=true;form();keep();return say('GitHub 화면을 열었어요. 거기서 초록 버튼을 누르면 끝이에요.')}
   busy(e.target,async()=>{const x={token:mem.token,card:toCard(S,D.year)};if(mem.code&&arts.length)Object.assign(x,{code:mem.code,art:S.art?S.art.id:null});else Object.assign(x,{name:$('nick').value.trim(),key:GAL.key});
   say('올리고 있어요.');try{const j=await call('put',x);mem.up=1;if(x.name)mem.name=j.name;$('uf').hidden=true;form();keep();say('갤러리에 올렸어요.')}catch(e){if(e.code==='code'){mem.code=mem.arts=null;load();wear('')}throw e}})};
  $('down').onclick=e=>GH?open(GH+'?q='+encodeURIComponent('is:open label:card author:@me'),'_blank','noopener')&&0||say('GitHub에서 내 카드를 열고 닫기(Close)를 누르면 갤러리에서 내려가요.'):busy(e.target,async()=>{try{await call('del',{token:mem.token})}catch(x){if(x.code!=='none')throw x}mem.up=0;form();keep();say('갤러리에서 내렸어요.')});

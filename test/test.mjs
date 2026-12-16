@@ -4,7 +4,8 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync } from
 import { execFileSync } from 'node:child_process';
 import { tmpdir, release } from 'node:os';
 import { join } from 'node:path';
-import { sort, dress } from '../site/cards.mjs';
+import { deflateRawSync } from 'node:zlib';
+import { sort, dress, seal, openArt, person } from '../site/cards.mjs';
 import { render, gallery } from '../site/render.mjs';
 
 const card = { type: 'streak', tr: ['multi', 'marathon', 'commit'], act: 165, g: 13, year: 2026, v: { best: 40, busy: 14, per: 72, cpd: 17 } };
@@ -22,6 +23,18 @@ test('커스텀 그림은 그 GitHub 아이디의 카드에만 붙는다', () =>
   const r = dress([{ name: 'a', card, at: 1, number: 1 }, { name: 'b', card, at: 2, number: 2 }, { name: 'constructor', card, at: 3, number: 3 }], { a: ['x', 'y'], c: ['z'] }, id => ({ id }));
   assert.deepEqual(r.cards.map(c => [c.name, c.art, c.arts]), [['a', 'x', ['x', 'y']], ['b', undefined, undefined], ['constructor', undefined, undefined]]);
   assert.deepEqual(r.arts, [{ id: 'x' }, { id: 'y' }]);
+});
+
+test('잠긴 커스텀은 열쇠가 맞고 처음 올린 사람일 때만 붙는다', () => {
+  const id = '0123456789', key = Buffer.alloc(32, 7).toString('base64url'), file = seal(key, deflateRawSync(JSON.stringify({ id, label: '그림' })));
+  const unlock = (i, k) => { if (i !== id) throw new Error('없는 그림'); return openArt(k, file) }, put = (n, who, art, more) => ({ ...issue(n, who, form({ ...card, art })), ...more });
+  const run = l => { const r = sort(l); return dress(r.cards, {}, x => x, unlock, r.owner).cards.filter(c => c.art).map(c => c.name) };
+  assert.deepEqual(run([put(1, 'a', [id, key]), put(2, 'b', [id, key])]), ['a']);
+  const was = { labels: [{ name: 'card' }, { name: 'art-' + id }], state: 'closed' };
+  assert.deepEqual(run([put(5, 'a', [id, key], was), put(6, 'b', [id, key]), put(7, 'a', [id, key])]), ['a']); // 주인이 내렸다 다시 올려도 그대로다
+  for (const art of [[id, 'A'.repeat(43)], ['9876543210', key], ['../../x', key], [id], 'x', { 0: id, 1: key }]) assert.deepEqual(run([put(1, 'a', art)]), []);
+  assert.equal(sort([put(1, 'a', [id])]).cards.length, 1); // 커스텀이 이상해도 원래 카드는 올라간다
+  assert.deepEqual(person('cat-ab12 '), person('CATAB12'));
 });
 
 test('갤러리 방식에 맞는 페이지가 나오고 올리기 키는 들어가지 않는다', () => {

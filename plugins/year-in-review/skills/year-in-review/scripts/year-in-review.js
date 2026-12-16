@@ -163,7 +163,7 @@ console.log('대화 기록 밖의 흔적 찾는 중 (터미널 기록, 사용 �
 const d=total();if(!d.prompts){console.log(year+'년에 보낸 메시지가 없어요.');process.exit(1)}
 const put=(h,id,v)=>h.replace(`"${id}">null<`,()=>`"${id}">`+JSON.stringify(v).replace(/</g,'\\u003c')+'<');
 let html=put(put(TEMPLATE,'gal',GAL),'data',{name:(process.argv[2]||'').slice(0,10),d});
-if(GAL&&GAL.api)html=html.replace("connect-src 'none'",()=>'connect-src '+GAL.api);
+if(GAL&&(GAL.api||GAL.url))html=html.replace("connect-src 'none'",()=>'connect-src '+(GAL.api||GAL.url+'c/'));
 // Codex처럼 작업 폴더 밖에 쓰지 못하게 막힌 곳에서는 지금 폴더에 저장한다
 let out;for(const dir of [path.join(os.homedir(),'Downloads'),os.homedir(),process.cwd()]){if(!fs.existsSync(dir))continue;
  const f=path.join(dir,`${used.size>1?'claude-codex':used.has('codex')?'codex':'claude-code'}-${year}-결산.html`);try{fs.writeFileSync(f,html);out=f;break}catch{}}
