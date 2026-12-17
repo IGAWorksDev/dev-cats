@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { deflateRawSync } from 'node:zlib';
-import { sort, dress, seal, openArt, person } from '../site/cards.mjs';
+import { sort, dress, seal, openArt, person, clean } from '../site/cards.mjs';
 import { render, gallery } from '../site/render.mjs';
 
 const card = { type: 'streak', tr: ['multi', 'marathon', 'commit'], act: 165, g: 13, year: 2026, v: { best: 40, busy: 14, per: 72, cpd: 17 } };
@@ -20,6 +20,21 @@ test('한 사람에 새 카드 한 장만 남고, 이상한 값은 걸러진다'
   const now = { ...card, v: { best: 40, busy: 14, per: 72, cpc: 19 } }; assert.deepEqual(sort([issue(1, 'a', form(now))]).cards[0].card, now); // 커밋한 날 평균
   const soup = { ...card, type: 'soup', v: { busy: 14, per: 72, cpc: 19 } }; assert.deepEqual(sort([issue(1, 'a', form(soup))]).cards[0].card, soup); // 국밥은 값이 없다
   assert.equal(sort([issue(1, 'a', form({ ...card, tr: ['soup', 'multi', 'marathon'] }))]).cards.length, 0);
+});
+
+test('등급은 재료로 다시 세고, 말이 안 되는 카드는 받지 않는다', () => {
+  const gs = { n: 3300, run: 45, avg: 20, tpm: 6 }, c = { ...card, g: 15, gs }; // 메시지 3300개를 165일 중 165일에 썼다
+  assert.equal(clean(c).g, 12); // 적힌 15는 버리고 다시 센다
+  for (const x of [{ run: 200 }, { avg: 21 }, { n: 40 }, { tpm: -1 }, { n: 3300.5 }]) assert.throws(() => clean({ ...c, gs: { ...gs, ...x } }), JSON.stringify(x));
+  assert.throws(() => clean({ ...c, v: { ...card.v, best: 46 } })); // 달력 연속이 평일 연속보다 길 수 없다
+  const sprout = { type: 'newbie', tr: ['streak', 'chat', 'marathon'], act: 1, g: 15, year: 2026, v: { n: 1, best: 1, avg: 1, per: 1 } };
+  assert.throws(() => clean(sprout)); // 메시지 1개로는 브론즈 3이 끝이다
+  assert.equal(clean(sprout, true).g, 15); // 검사 전에 올라온 카드는 그대로 둔다
+  assert.equal(clean({ ...sprout, g: 0 }).g, 0);
+  assert.equal(clean({ ...sprout, gs: { n: 1, run: 1, avg: 1, tpm: 1 } }).g, 0);
+  assert.throws(() => clean({ ...sprout, gs: { n: 60, run: 1, avg: 60, tpm: 1 }, v: { ...sprout.v, n: 60, avg: 60 } })); // 새싹은 50개 미만
+  const r = sort([issue(30, 'x', form(sprout)), issue(26, 'y', form(sprout))]);
+  assert.deepEqual([r.cards.map(c => c.name), r.broken], [['y'], [30]]);
 });
 
 test('커스텀 그림은 그 GitHub 아이디의 카드에만 붙는다', () => {
@@ -100,6 +115,7 @@ test('특징 세 줄은 다른 계열에서 먼저 고르고, 튀는 습관이 �
   // 밤, 주말, 월요일(모두 시간대)이 튀어도 다른 계열이 먼저 나오고, 남는 자리에만 같은 계열이 들어간다
   const s = on({ hours: h({ 23: 110, 22: 50, 14: 80 }), dow: [90, 10, 10, 10, 10, 55, 55], busy: 14, turn: 6 }), score = k => TY[k][2](s);
   assert.equal(s.type, 'night'); assert.ok(score('weekend') > score('click')); assert.deepEqual(s.tr, ['click', 'multi', 'weekend']);
+  for (const x of [s, soup]) assert.equal(clean(JSON.parse(JSON.stringify(toCard(x, 2026)))).g, x.gr.i); // 갤러리가 다시 센 등급이 결산 페이지와 같다
 });
 
 test('한국어 문구마다 영어가 있다', () => {
