@@ -744,6 +744,9 @@ const VAL={streak:'best',night:'night',early:'early',lunch:'lunch',off:'off',wee
  GAL=JSON.parse($('gal').textContent)||{},HOME=GAL.url&&GAL.url+(KO?'':'en/'),ADM=GAL.admin||T('갤러리 관리자'),
  WHY={pass:T('예전 판이라 올릴 수 없어요. 업데이트하고 결산을 다시 돌려주세요.'),code:T('없는 코드예요.'),name:T('닉네임은 한글, 영문, 숫자로 10자까지 쓸 수 있어요.'),taken:T`이미 올라온 닉네임이에요. 다른 PC나 브라우저에서 올린 내 카드라면 ${ADM}에게 지워달라고 해주세요.`,full:T`갤러리가 가득 찼어요. ${ADM}에게 알려주세요.`,slow:T('너무 여러 번 틀렸어요. 10분 뒤에 다시 해주세요.'),none:T('올린 카드가 없어요.'),many:T('오늘은 더 올릴 수 없어요. 내일 다시 해주세요.'),bad:T('카드 값을 읽지 못했어요. 업데이트하고 결산을 다시 돌려주세요.')},
  stray=n=>T('길고양이 {0}',n), // GitHub 없이 올린 카드의 이름. 번호는 서버가 붙인다
+ // 몇 명이 보는지 세려고 페이지를 열 때 한 번 갤러리 서버에 알린다. 이 브라우저의 무작위 번호와 페이지 종류만 보낸다
+ hit=(k,x)=>{if(!GAL.free)return;let v;try{v=localStorage.getItem('dev-cats-visit');if(!/^[0-9a-f]{32}$/.test(v||'')){v=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('dev-cats-visit',v)}}catch{return}
+  fetch(GAL.free,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({op:'hit',k,v,...x}),credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{})},
  call=async(op,x,u=GAL.api)=>{let j;for(let n=0;!j;n++)try{const r=await fetch(u,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({op,...x}),credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(1e4)});j=await r.json();if(!('ok'in j))throw j=null}catch{j=null;if(n<4){await new Promise(k=>setTimeout(k,(n+1)*(300+Math.random()*700)));continue}throw Error(T('연결되지 않았어요. 잠시 뒤에 다시 해주세요.'))}
   if(!j.ok)throw Object.assign(Error(WHY[j.error]||T('처리하지 못했어요. 다시 해주세요.')),{code:j.error});return j};
 const ctx=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d',{willReadFrequently:true})};
@@ -859,7 +862,7 @@ const TL=['명령 실행','파일 읽기·검색','파일 쓰기·수정','웹 �
   list(mo,40,1);for(let j=0;j<mo.length;j+=2)d.models.push([/^(?:기타|[A-Za-z][\w .-]{0,30})$/.test(mo[j])?mo[j]:bad(),num(mo[j+1])]);
   if(!d.prompts||!Object.keys(d.days).length||!Object.keys(d.by).length)bad();return{name:n.trim(),d}};
 const start=pre=>{nm=pre.name;show(pre.d);
-// 갤러리. 버튼을 누르기 전에는 아무것도 보내지 않는다. 이 브라우저에만 기억해 둔다
+// 갤러리. 버튼을 누르기 전에는 카드 값을 보내지 않는다. 이 브라우저에만 기억해 둔다
 const GH=!GAL.api&&GAL.repo&&'https://github.com/'+GAL.repo+'/issues';
 let watch=()=>{},mem={};const KEY=GH?'dev-cats':'year-in-review',keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch{}};
 {try{mem=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
@@ -900,6 +903,8 @@ let watch=()=>{},mem={};const KEY=GH?'dev-cats':'year-in-review',keep=()=>{try{l
   me.go=()=>{me.innerHTML=scene(S,f);if(fxi(S)>11)bm.setAttribute('d',beam(bx(fxi(S),f)));if(k){const x=f/NF;k.setAttribute('x1',x);k.setAttribute('x2',x+1)}};ob.observe(me)};watch();
  document.querySelectorAll('.cats canvas').forEach((v,i)=>{const x=v.getContext('2d'),{s:t,c}=v.dataset;v.go=()=>paint(x,t,c,(f+i*5)%NF,16);v.go();ob.observe(v)});
  setInterval(()=>{if(calm.matches||document.hidden)return;f=(f+1)%NF;on.forEach(v=>v.go())},100)}
+// 결산 파일에는 만들 때 붙은 무작위 번호(id)와 쓴 도구 종류만 같이 보내서, 결산이 몇 번 만들어졌는지 센다. 이름과 숫자는 보내지 않는다
+if(!pre.web)hit(guest?'r':'p',guest?{}:{id:pre.id,t:UA.filter(u=>u in(D.by||{claude:1}))});
 if(pre.web){$('save').hidden=$('gif').hidden=$('emo').hidden=true;if(window.claude&&claude.use)claude.use('downloads').then(x=>{dl=x;$('save').hidden=$('gif').hidden=$('emo').hidden=!x}).catch(()=>{})}
 };
 const got=JSON.parse($('data').textContent);

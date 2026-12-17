@@ -10,10 +10,10 @@ export const gallery = () => JSON.parse(read(SKILL + 'gallery.json'));
 const json = v => JSON.stringify(v).replace(/</g, '\\u003c');
 
 // 말마다 주소가 따로 있다. 한국어 주소는 브라우저 언어를 따르고, 영어 주소(en/)는 늘 영어다. 링크 미리보기는 주소마다 정해진 말로 나온다
-// 결산 링크를 받은 사람이 여는 페이지. 결산 페이지에서 숫자만 뺀 것이고, 숫자는 주소의 # 뒤에서 읽는다
+// 결산 링크를 받은 사람이 여는 페이지. 결산 페이지에서 숫자만 뺀 것이고, 숫자는 주소의 # 뒤에서 읽는다. 연결은 방문 수를 세는 갤러리 서버로만 열어 둔다
 export function viewer(g, lang = 'ko') {
   const t = read(SKILL + 'template.html'), { key, ...open } = g, KO = lang === 'ko', title = 'AI 코딩 결산', name = KO ? title : en()[title];
-  return t.replace('"gal">null<', () => `"gal">${json(open)}<`).replace('"en">null<', () => `"en">${json(en())}<`).replace('<html lang="ko">', KO ? '<html lang="ko">' : '<html lang="en" data-lang="en">')
+  return t.replace("connect-src 'none'", () => 'connect-src ' + (g.free || "'none'")).replace('"gal">null<', () => `"gal">${json(open)}<`).replace('"en">null<', () => `"en">${json(en())}<`).replace('<html lang="ko">', KO ? '<html lang="ko">' : '<html lang="en" data-lang="en">')
     .replace(`<title>${title}</title>`, () => `<title>${title}</title><meta name="robots" content="noindex"><meta property="og:title" content="${name}"><meta property="og:description" content="${KO ? 'AI 코딩 도구를 얼마나 썼는지, 어떤 고양이가 나왔는지 보세요.' : 'See how much AI coding it was, and which cat came out.'}"><meta property="og:image" content="${g.url}${KO ? 'og.png' : 'og-en.png'}"><meta name="twitter:card" content="summary_large_image">`);
 }
 

@@ -43,7 +43,8 @@ Whichever one you run it from, your Claude Code, Codex and Kiro CLI history is c
 
 - **Reads**: the history in `~/.claude`, `~/.codex`, `~/.kiro` and the Kiro CLI data folder, plus git commit dates in the folders you worked in. It only reads and never changes anything.
 - **Creates**: one HTML file in your Downloads folder. It holds daily counts, models and kinds of tools. Conversations, commit messages and project names are left out.
-- **Sends**: nothing. The page cannot connect to the internet. Only when you post to the gallery do your card values leave. If you enter a hidden code, it downloads locked art from the gallery and opens it on your computer. The code itself is never sent.
+- **Sends**: none of your history or numbers. The page cannot connect to anything but the gallery, and your card values leave only when you post to the gallery. If you enter a hidden code, it downloads locked art from the gallery and opens it on your computer. The code itself is never sent.
+- **Visit counts**: to count how many people make a review and look at the gallery, opening your page, a shared link or the gallery tells the gallery server once. It sends only a random number for this browser and the kind of page, plus, for your own page, a random number given to each review file and which tools it covers (Claude Code, Codex, Kiro). No name, history, numbers or cat are sent, and the server keeps only daily counts.
 - **Shareable link**: **Copy link to this page** puts the numbers after the `#` in the address. The other person's browser draws the page from them, and nothing is sent to or stored on a server. That also means a link you have sent cannot be taken back.
 
 ## Posting to the gallery and removing your card

@@ -208,7 +208,7 @@ const Y0=t=>new Date(t).getFullYear()===year;for(const q of Q.values())if(Y0(q[0
 console.log(L('대화 기록 밖의 흔적 찾는 중 (터미널 기록, 사용 통계, 커밋 날짜)','Looking for other traces (terminal history, usage stats, commit dates)'));commits(distro);
 const d=total();if(!d.prompts){console.log(L(year+'년에 보낸 메시지가 없어요.','No messages found for '+year+'.'));process.exit(1)}
 const put=(h,id,v)=>h.replace(`"${id}">null<`,()=>`"${id}">`+JSON.stringify(v).replace(/</g,'\\u003c')+'<');
-let html=put(put(put(TEMPLATE,'gal',GAL),'en',EN),'data',{name:(process.argv[2]||'').slice(0,10),d});
+let html=put(put(put(TEMPLATE,'gal',GAL),'en',EN),'data',{name:(process.argv[2]||'').slice(0,10),d,id:require('crypto').randomBytes(16).toString('hex')}); // id: 결산이 몇 번 만들어졌는지 세는 무작위 번호
 if(GAL&&(GAL.api||GAL.url))html=html.replace("connect-src 'none'",()=>'connect-src '+(GAL.api||GAL.url+'c/'+(GAL.free?' '+GAL.free:'')));
 // Codex처럼 작업 폴더 밖에 쓰지 못하게 막힌 곳에서는 지금 폴더에 저장한다
 let out;for(const dir of [path.join(os.homedir(),'Downloads'),os.homedir(),process.cwd()]){if(!fs.existsSync(dir))continue;

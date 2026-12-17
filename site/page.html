@@ -72,7 +72,7 @@ code{font:inherit;font-weight:700}
 <!--github--><div class="wd"><h3>Kiro는 터미널에</h3><p class="cmd"><code>git clone https://github.com/{{repo}}</code><button>복사</button></p><p class="cmd"><code>node {{dir}}/plugins/year-in-review/skills/year-in-review/scripts/year-in-review.js</code><button>복사</button></p></div><!--/github--></div></li>
 <li><b>결산 돌리기</b> <span>Claude Code나 Codex는 새로 열고 "연말 결산 해줘"라고 하면 결산 페이지가 열려요. Kiro는 둘째 줄을 넣으면 바로 열려요.</span><p class="nt">* PC에 남아 있는 기록만 셀 수 있어요. Claude Code는 보관 기간(기본 30일)이 지난 대화를 지우기 때문에, 올해 기록을 다 읽지 못할 수 있어요. 쓴 날은 커밋 날짜 같은 흔적으로 되살려요.</p><p class="nt">* 어느 쪽으로 돌려도 Claude Code, Codex, Kiro CLI 기록을 모두 합쳐서 세요. Node.js가 있어야 해요.</p></li>
 <!--github--><li><b>올리기</b> <span>결산 페이지에서 <b>갤러리에 올리기</b>를 누르면 값이 채워진 GitHub 화면이 열려요. 맨 아래 초록 버튼을 누르면 몇 분 뒤에 여기 나와요. GitHub 계정이 없으면 <b>GitHub 없이 올리기</b>를 누르세요. 이름은 자동으로 붙어요.</span></li></ol>
-<div class="end"><p>기록은 내 PC에서만 세고, 올리기 전에는 아무것도 나가지 않아요. 올리면 GitHub 아이디(GitHub 없이 올리면 자동으로 붙은 이름)와 카드에 보이는 내용, 고양이를 정하는 데 쓴 숫자만 공개돼요. 내리려면 올릴 때 만든 GitHub 이슈를 닫거나, GitHub 없이 올렸다면 올린 브라우저의 결산 페이지에서 내리면 돼요.</p>
+<div class="end"><p>기록은 내 PC에서만 세고, 기록과 숫자는 올리기 전에는 나가지 않아요. 몇 명이 보는지 세려고 페이지를 열 때 이 브라우저의 무작위 번호만 갤러리 서버에 알려요. 올리면 GitHub 아이디(GitHub 없이 올리면 자동으로 붙은 이름)와 카드에 보이는 내용, 고양이를 정하는 데 쓴 숫자만 공개돼요. 내리려면 올릴 때 만든 GitHub 이슈를 닫거나, GitHub 없이 올렸다면 올린 브라우저의 결산 페이지에서 내리면 돼요.</p>
 <p><span>등급은 재미로 정한 거라 일을 잘했는지와는 상관없어요. CUSTOM이 붙은 카드는 따로 그려서 만든 한정판이고, BOUNTY는 갤러리 구멍을 찾아준 카드예요.</span> <span><a href="https://www.igaworks.com/">IGAWorks</a>에서 재미로 만들었고, Anthropic, OpenAI, AWS의 공식 도구가 아니에요.</span> <a href="https://github.com/{{repo}}">GitHub에서 코드 보기</a></p></div><!--/github-->
 <!--api--><li><b>올리기</b> <span>결산 페이지에서 <b>갤러리에 올리기</b>를 누르고 닉네임을 넣으면 돼요. 히든 코드를 받았다면 <b>히든 코드가 있어요</b>부터 눌러주세요.</span></li></ol>
 <details><summary>설치가 안 되거나 올리기 버튼이 안 보여요</summary><ul><li><b>저장소를 찾을 수 없다고 나오면</b> 접근 권한이 없는 거예요. {{admin}}에게 깃허브 아이디를 알려주세요.</li><li><b>로그인이나 인증 오류가 나면</b> 터미널에서 <code>gh auth login</code>, <code>gh auth setup-git</code>을 차례로 하고 다시 해보세요.</li><li><b>올리기 버튼이 안 보이면</b> 예전 판이에요. 터미널에서 아래를 넣고, 새로 열어서 결산을 다시 돌려주세요.
@@ -109,7 +109,7 @@ async function open(){
  const show=()=>{$('cnt').textContent=A.length?T`모인 고양이 ${N(A.length)}마리`:T('아직 모인 고양이가 없어요');draw()},
   find=()=>{const me=decodeURIComponent(location.hash.slice(1)).toLowerCase(),x=me&&!big&&A.find(x=>x.id.toLowerCase()===me);if(x)zoom(x)}; // 주소 뒤에 #이름을 붙이면 그 카드가 바로 열린다
  A=[];put(j.cards.map(c=>({...c,art:c.art&&arts[c.art],arts:(c.arts||[]).map(a=>arts[a]).filter(Boolean)})));say('');show();find();
- if(GAL.free)more().then(l=>{if(!l.length)return;put(l);show();if(location.hash.startsWith('#~'))find()}).catch(()=>{})}
+ if(GAL.free)more().then(l=>{if(!l.length)return;put(l);show();if(location.hash.startsWith('#~'))find()}).catch(()=>{});hit('g')}
 const wear=a=>{big={...big,s:{...big.s,art:a}};$('big').innerHTML=full(big,'b',f);$('em').textContent=T('슬랙 이모지로 받기');[...$('cu').children].forEach((b,i)=>b.setAttribute('aria-pressed',(big.arts[i]||null)===a))}, // 커스텀이 여러 장이면 크게 본 화면에서 골라 본다
  zoom=x=>{big=x;$('cu').hidden=!x.arts.length;$('cu').innerHTML=x.arts.length?[...x.arts.map(a=>E(a.label)),T('원래 카드')].map(l=>`<button>${l}</button>`).join(''):'';wear(x.s.art);const w=$('who');w.hidden=!!GAL.api||x.free;w.textContent='@'+x.name;w.href='https://github.com/'+encodeURIComponent(x.name);$('dlg').showModal()};
 $('mr').onclick=e=>{if(e.target.closest('button')){const n=lim;lim+=STEP;draw();$('grid').children[n].focus()}};
