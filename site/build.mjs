@@ -32,7 +32,8 @@ if (arg[0] === '--reply') {
   else for (let p = 1, l; !l || l.length === 100; p++) issues.push(...l = await api(`issues?labels=card&state=all&per_page=100&page=${p}`));
   const r = sort(issues), out = join(root, 'dist'), custom = id => JSON.parse(readFileSync(join(root, 'site/customs', id + '.json'), 'utf8'));
   const locked = join(root, 'site/locked'), unlock = (id, key) => openArt(key, readFileSync(join(locked, id + '.bin')));
-  const list = dress(r.cards, custom('_people'), custom, unlock, r.owner);
+  const list = dress(r.cards, custom('_people'), custom, unlock, r.owner), tags = custom('_tags');
+  for (const c of list.cards) if (Object.hasOwn(tags, c.name)) c.tag = tags[c.name]; // 커스텀 자리에 붙는 글자. 갤러리 구멍을 찾아준 사람 등
   for (const [dir, lang] of [['', 'ko'], ['en/', 'en']]) {
     mkdirSync(join(out, dir, 'r'), { recursive: true });
     writeFileSync(join(out, dir, 'r/index.html'), viewer(g, lang));

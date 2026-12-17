@@ -393,7 +393,7 @@
 "Kiro는 터미널에": "For Kiro, in a terminal",
 "결산 페이지에서 <b>갤러리에 올리기</b>를 누르면 값이 채워진 GitHub 화면이 열려요. 맨 아래 초록 버튼을 누르면 몇 분 뒤에 여기 나와요. GitHub 계정이 없으면 <b>GitHub 없이 올리기</b>를 누르세요. 이름은 자동으로 붙어요.": "Press <b>Post to gallery</b> on your page and a filled-in GitHub page opens. Press the green button at the bottom and your cat shows up here a few minutes later. No GitHub account? Press <b>Post without GitHub</b> and a name is picked for you.",
 "기록은 내 PC에서만 세고, 올리기 전에는 아무것도 나가지 않아요. 올리면 GitHub 아이디(GitHub 없이 올리면 자동으로 붙은 이름)와 카드에 보이는 내용, 고양이를 정하는 데 쓴 숫자만 공개돼요. 내리려면 올릴 때 만든 GitHub 이슈를 닫거나, GitHub 없이 올렸다면 올린 브라우저의 결산 페이지에서 내리면 돼요.": "Everything is counted on your own computer, and nothing leaves it until you post. Posting makes public only your GitHub username (or the automatic name if you post without GitHub), what the card shows and the numbers that picked your cat. To remove it, close the GitHub issue you created when posting. If you posted without GitHub, remove it from your page in the same browser.",
-"등급은 재미로 정한 거라 일을 잘했는지와는 상관없어요. CUSTOM이 붙은 카드는 따로 그려서 만든 한정판이에요.": "Ranks are just for fun and say nothing about how good your work is. Cards marked CUSTOM are hand-drawn limited editions.",
+"등급은 재미로 정한 거라 일을 잘했는지와는 상관없어요. CUSTOM이 붙은 카드는 따로 그려서 만든 한정판이고, BOUNTY는 갤러리 구멍을 찾아준 카드예요.": "Ranks are just for fun and say nothing about how good your work is. Cards marked CUSTOM are hand-drawn limited editions, and BOUNTY marks the card that found a hole in the gallery.",
 "<a href=\"https://www.igaworks.com/\">IGAWorks</a>에서 재미로 만들었고, Anthropic, OpenAI, AWS의 공식 도구가 아니에요.": "Made for fun at <a href=\"https://www.igaworks.com/\">IGAWorks</a>. Not an official tool of Anthropic, OpenAI or AWS.",
 "GitHub에서 코드 보기": "See the code on GitHub",
 "카드 크게 보기": "Card up close",
